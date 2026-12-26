@@ -1,0 +1,20 @@
+id = "06_collections"
+title = "Collections & text"
+part = "Foundations"
+summary = 'Vectors, strings, hash maps and their relatives: how Rust stores many things, and who owns them.'
+
+[[exercise]]
+id = "vectors1"
+dir = "01_vectors1"
+title = "Growing lists"
+kind = "complete"
+mode = "test"
+level = 1
+edit = ["vectors1.rs"]
+concepts = ["Vec", "slices"]
+docs = ["https://doc.rust-lang.org/book/ch08-01-vectors.html"]
+hints = [
+  '`evens` needs an empty `Vec` first, then a `for` loop with an `if` and a `push`.',
+  '`nums.len() - n` crashes when `n` is bigger than the length. `saturating_sub` stops at 0 instead.',
+  'The last n: `&nums[nums.len().saturating_sub(n)..]`.',
+]

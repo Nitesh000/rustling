@@ -1,0 +1,24 @@
+id = "01_basics"
+title = "Basics"
+part = "Foundations"
+summary = 'Programs, variables, types and printing. Everything else in Rust is built from these pieces, so take your time here.'
+
+[[exercise]]
+id = "hello"
+dir = "01_hello"
+title = "Hello, Ferris!"
+kind = "fix"
+mode = "run"
+level = 1
+edit = ["hello.rs"]
+concepts = ["fn main", "println!", "string literals"]
+docs = ["https://doc.rust-lang.org/book/ch01-02-hello-world.html"]
+hints = [
+  'Read the first error only. It names the file, the line and the column where Rust got confused.',
+  'Text in Rust starts and ends with a double quote. One of the lines has only one of them.',
+  'After that, compare the two print lines letter by letter. `println!` is a macro, and macros are called with a `!`.',
+]
+expect = '''
+Hello, Ferris!
+Let's learn Rust.
+'''

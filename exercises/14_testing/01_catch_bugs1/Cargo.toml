@@ -1,0 +1,12 @@
+[package]
+name = "catch_bugs1"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "catch_bugs1.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

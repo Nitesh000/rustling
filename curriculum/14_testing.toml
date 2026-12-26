@@ -1,0 +1,20 @@
+id = "14_testing"
+title = "Testing"
+part = "Core Rust"
+summary = 'Tests that find bugs: unit, integration, documentation, property and snapshot tests, and stand-ins for the outside world.'
+
+[[exercise]]
+id = "catch_bugs1"
+dir = "01_catch_bugs1"
+title = "Your first bug hunt"
+kind = "write tests"
+mode = "mutate"
+level = 2
+edit = ["tests.rs"]
+target = "catch_bugs1.rs"
+concepts = ["#[test]", "assert_eq!", "edge cases"]
+docs = ["https://doc.rust-lang.org/book/ch11-01-writing-tests.html"]
+hints = [
+  'One test in the middle of a range finds little. Bugs live at the edges: what are the edges of `ticket_price`?',
+  'Test the last age that pays less and the first that pays more: 11 and 12, 64 and 65.',
+]
