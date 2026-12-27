@@ -1,0 +1,12 @@
+[package]
+name = "udp_messages"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "udp_messages.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

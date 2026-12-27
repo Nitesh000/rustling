@@ -1,0 +1,18 @@
+[package]
+name = "redb_store"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "redb_store.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+redb.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

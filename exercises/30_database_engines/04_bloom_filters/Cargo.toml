@@ -1,0 +1,12 @@
+[package]
+name = "bloom_filters"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "bloom_filters.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

@@ -1,0 +1,18 @@
+[package]
+name = "http_from_scratch"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "http_from_scratch.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+tokio.workspace = true
+
+[dev-dependencies]
+reqwest.workspace = true

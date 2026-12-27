@@ -1,0 +1,128 @@
+id = "26_networking"
+title = "Networking"
+part = "Deep Rust"
+summary = 'What happens below the web framework: streams, frames, packets and protocols. You write servers that survive slow, broken and hostile clients.'
+
+[[exercise]]
+id = "tcp_echo"
+dir = "01_tcp_echo"
+title = "A server that survives its clients"
+kind = "fix"
+mode = "test"
+level = 3
+edit = ["tcp_echo.rs"]
+concepts = ["TCP", "partial reads and writes", "one task per client"]
+docs = ["https://tokio.rs/tokio/tutorial/io", "https://docs.rs/tokio/latest/tokio/net/struct.TcpListener.html"]
+hints = [
+  '`echo` reads once. It needs a loop that ends when `read` returns 0.',
+  '`serve` waits until `echo` has ended before it accepts the next client. Use `tokio::spawn` for each connection.',
+  'The `?` after `echo(...)` ends the whole server when one client disappears. Handle the error inside the spawned task.',
+  'Use `write_all` instead of `write`.',
+]
+
+[[exercise]]
+id = "framing"
+dir = "02_framing"
+title = "Messages in a stream of bytes"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["framing.rs"]
+concepts = ["framing", "tokio_util codec", "BytesMut"]
+docs = ["https://docs.rs/tokio-util/latest/tokio_util/codec/trait.Decoder.html", "https://docs.rs/bytes/latest/bytes/struct.BytesMut.html"]
+hints = [
+  'There are three cases in `decode`: fewer than 4 bytes, the length is there but not the whole message, everything is there.',
+  'Read the length without removing it: `u32::from_be_bytes(...)` on the first 4 bytes. Check it against `MAX_FRAME` before you wait for more.',
+  'When all is there: `src.advance(4)` (from the trait `bytes::Buf`), then `src.split_to(len).freeze()`.',
+  '`encode`: check the length first, then `dst.put_u32(len)` and `dst.put(message)` from the trait `bytes::BufMut`.',
+]
+
+[[exercise]]
+id = "nom_parser"
+dir = "03_nom_parser"
+title = "Parsers from small pieces"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["nom_parser.rs"]
+concepts = ["nom", "parser combinators", "error positions"]
+docs = ["https://docs.rs/nom/latest/nom/", "https://docs.rs/nom/latest/nom/combinator/fn.cut.html"]
+hints = [
+  'Write one small function per piece: `quoted`, `bare`, `tag_pair` and `sample`, each `fn(&str) -> IResult<&str, ...>`. A tuple of parsers is a parser too: `(name, many0(tag_pair), value, time).parse(input)`.',
+  '''A tag is `preceded(char(','), cut(separated_pair(name, char('='), alt((quoted, bare)))))`.''',
+  '''For quotes, there is `escaped_transform(is_not("\\\""), '\\', alt((char('"'), char('\\'))))`. It fails for an empty text, so handle `""` separately.''',
+  'Use `all_consuming(sample).parse(line).finish()`. The error has a field `input`, the rest of the line from the bad place on: `line.len() - e.input.len() + 1` is the column.',
+  '`double` stops in the middle of `12abc`, and then the rest does not fit. `cut(u64)` after the second space gives the right column for a wrong time.',
+]
+
+[[exercise]]
+id = "udp_messages"
+dir = "04_udp_messages"
+title = "Messages that may get lost"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["udp_messages.rs"]
+concepts = ["UDP", "retries", "deadlines"]
+docs = ["https://doc.rust-lang.org/std/net/struct.UdpSocket.html"]
+hints = [
+  'Give the client a field for the number of the next question, and count it up in `ask`. Keep the number when you send the same question again.',
+  'Two loops: the outer one sends up to `tries` times. The inner one receives until the right number arrives or the time is over.',
+  'Compute a deadline before the inner loop: `Instant::now() + self.wait`. Before each `recv`, set the read timeout to the time that is left. A timeout of zero is an error, so stop before that.',
+  'A timeout of `recv` has the kind `WouldBlock` on Linux and macOS, and `TimedOut` on Windows. Accept both.',
+  'A packet can be shorter than 4 bytes. `buf[..n].split_first_chunk::<4>()` returns `None` then, and `buf[4..n]` panics.',
+]
+
+[[exercise]]
+id = "http_from_scratch"
+dir = "05_http_from_scratch"
+title = "HTTP is only text"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["http_from_scratch.rs"]
+concepts = ["HTTP/1.1", "limits", "request smuggling"]
+docs = ["https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages", "https://docs.rs/tokio/latest/tokio/io/trait.AsyncBufReadExt.html"]
+hints = [
+  'Write a helper `read_line(input, &mut left)` that reads one line and counts down from `MAX_HEAD`. Both the request line and the headers use it.',
+  '''`(&mut *input).take(left as u64).read_until(b'\n', &mut line)` never reads more than the limit. If the line has no end and nothing is left, the answer is 431.''',
+  '''The request line: `line.split(' ').collect::<Vec<_>>()` must have exactly three parts. A header: `line.split_once(':')`.''',
+  'Collect all `content-length` headers. None means 0, one must consist of digits only, and two are an error. Compare with `MAX_BODY` before you create the buffer.',
+  '`read_exact` reads the body. Its error has the kind `UnexpectedEof` when the client stops too early: that is a 400.',
+]
+
+[[exercise]]
+id = "graceful_drain"
+dir = "06_graceful_drain"
+title = "Stopping without dropping requests"
+kind = "fix"
+mode = "test"
+level = 4
+edit = ["graceful_drain.rs"]
+concepts = ["graceful shutdown", "JoinSet", "CancellationToken"]
+docs = ["https://tokio.rs/tokio/topics/shutdown", "https://docs.rs/tokio/latest/tokio/task/struct.JoinSet.html"]
+hints = [
+  'Spawn the connections into a `JoinSet` instead of `tokio::spawn`. At the signal, `break` out of the loop instead of returning.',
+  'Give each connection a clone of `stop`. It should react to the signal only while it waits for the next line, so only `next_line()` goes into its `select!`, and the handler does not.',
+  'After the loop: `drop(listener)`, remember `open.len()`, then wait for all tasks with one `timeout(grace, async { while open.join_next().await.is_some() {} })`.',
+  'What is still in the set after the timeout is `aborted`. `open.shutdown().await` ends these tasks.',
+  'Tasks that ended before the signal are also in the set until you join them. Add a branch `Some(_) = open.join_next() => {}` to the accept loop, and empty the set with `try_join_next` before you count.',
+]
+
+[[exercise]]
+id = "http_proxy"
+dir = "07_http_proxy"
+title = "Project: a reverse proxy"
+kind = "project"
+mode = "test"
+level = 4
+edit = ["http_proxy.rs"]
+concepts = ["reverse proxy", "hop-by-hop headers", "streaming bodies"]
+docs = ["https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Proxy_servers_and_tunneling", "https://docs.rs/reqwest/latest/reqwest/struct.ClientBuilder.html"]
+hints = [
+  'The client: `reqwest::Client::builder().redirect(reqwest::redirect::Policy::none()).no_proxy().build()`.',
+  '`request.into_parts()` gives you the method, the URI, the headers and the body. The new address is `proxy.upstream` followed by `uri.path_and_query()`.',
+  'Write `remove_hop_by_hop(&mut HeaderMap)` and use it for both directions. First collect the names from the `connection` headers, then remove them and the fixed list.',
+  'Give the outgoing request a body only if the incoming one has `content-length` or `transfer-encoding`. Look before you remove the headers.',
+  '`tokio::time::timeout(proxy.timeout, outgoing.send())` has two layers of errors: the outer one is 504, the inner one 502. Clone the whole `HeaderMap` of the answer, so that repeated headers stay.',
+]

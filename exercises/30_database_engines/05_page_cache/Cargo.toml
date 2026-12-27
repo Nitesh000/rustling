@@ -1,0 +1,12 @@
+[package]
+name = "page_cache"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "page_cache.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

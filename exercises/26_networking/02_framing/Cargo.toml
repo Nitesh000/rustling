@@ -1,0 +1,20 @@
+[package]
+name = "framing"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "framing.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+bytes.workspace = true
+tokio-util.workspace = true
+
+[dev-dependencies]
+futures.workspace = true
+tokio.workspace = true

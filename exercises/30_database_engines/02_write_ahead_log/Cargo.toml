@@ -1,0 +1,18 @@
+[package]
+name = "write_ahead_log"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "write_ahead_log.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+crc32fast.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

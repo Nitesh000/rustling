@@ -1,0 +1,210 @@
+id = "24_databases"
+title = "Databases & caching"
+part = "Crates for work"
+summary = 'Keep data safe in SQL databases with rusqlite, sqlx, Diesel and SeaORM, and make reads fast with caches. The databases run inside the exercises, so there is nothing to install.'
+
+[[exercise]]
+id = "rusqlite_basics"
+dir = "01_rusqlite_basics"
+title = "A database in your program"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["rusqlite_basics.rs"]
+concepts = ["rusqlite", "queries", "NULL and Option"]
+docs = ["https://docs.rs/rusqlite/latest/rusqlite/", "https://docs.rs/rusqlite/latest/rusqlite/trait.OptionalExtension.html"]
+hints = [
+  '`execute` returns how many rows changed, not the new id. The connection knows the id: `last_insert_rowid()`.',
+  'Both reading functions turn a row into a `Contact`. Write that once: `fn from_row(row: &Row) -> Result<Contact>`.',
+  'Import `rusqlite::OptionalExtension`. Then `conn.query_row(...).optional()` turns "no rows" into `Ok(None)` and leaves other errors alone.',
+  '`query_map` gives an iterator of `Result<Contact>`. `.collect()` can turn it into a `Result<Vec<Contact>>`. Avoid `filter_map(Result::ok)`: it hides broken rows.',
+]
+
+[[exercise]]
+id = "sql_injection"
+dir = "02_sql_injection"
+title = "Never build SQL from user input"
+kind = "fix"
+mode = "test"
+level = 2
+edit = ["sql_injection.rs"]
+concepts = ["SQL injection", "bound parameters", "allow lists"]
+docs = ["https://docs.rs/rusqlite/latest/rusqlite/trait.Params.html", "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"]
+hints = [
+  'In `log_in`, write `name = ?1 AND token = ?2` without quotes and pass `[name, token]` as the second argument of `query_row`.',
+  '''A `?1` inside quotes is only text. For the search, let SQL join the pieces: `LIKE '%' || ?1 || '%'`.''',
+  '''`%` and `_` are still wildcards in a bound value. Put a backslash before them (and before backslashes, first of all), and tell SQL about it: `LIKE ... ESCAPE '\'`.''',
+  '''A column name can't be bound. Use `match sort { "name" => ..., "age" => ..., other => return Err(...) }` with SQL that you wrote yourself.''',
+]
+
+[[exercise]]
+id = "transactions"
+dir = "03_transactions"
+title = "All or nothing"
+kind = "debug"
+mode = "test"
+level = 2
+edit = ["transactions.rs"]
+concepts = ["transactions", "commit and rollback", "atomicity"]
+docs = ["https://docs.rs/rusqlite/latest/rusqlite/struct.Transaction.html", "https://www.sqlite.org/lang_transaction.html"]
+hints = [
+  'Follow an order for 2 lamps and 3 chairs through the code by hand. What is already in the database when the error is returned?',
+  'Start with `let tx = conn.transaction()?;` and use `tx` for every statement after it.',
+  'If a good order is gone afterwards, look for the missing `tx.commit()?`.',
+  'When no row changed, ask the database whether the product exists: `SELECT EXISTS (SELECT 1 FROM products WHERE name = ?1)`.',
+]
+
+[[exercise]]
+id = "sqlx_queries"
+dir = "04_sqlx_queries"
+title = "Async SQL with sqlx"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["sqlx_queries.rs"]
+concepts = ["sqlx", "FromRow", "QueryBuilder"]
+docs = ["https://docs.rs/sqlx/latest/sqlx/trait.FromRow.html", "https://docs.rs/sqlx/latest/sqlx/struct.QueryBuilder.html"]
+hints = [
+  'A column that can be NULL is an `Option` in the struct. For a column with another name, there is `#[sqlx(rename = "...")]`.',
+  '`sqlx::query_scalar("SELECT count(*) FROM books").fetch_one(pool).await` returns one number.',
+  'In `search`, start with `WHERE 1 = 1`, and add ` AND ...` for each filter that is `Some`. Mind the spaces.',
+  '''For the list: push ` AND type IN (`, then `let mut list = q.separated(", ");` and `list.push_bind(kind)` for each kind, then push `)`.''',
+]
+
+[[exercise]]
+id = "migrations"
+dir = "05_migrations"
+title = "Changing a live database"
+kind = "fix"
+mode = "test"
+level = 3
+edit = ["migrations.rs", "migrations/0001_create_users.sql", "migrations/0002_add_plan.sql"]
+concepts = ["migrations", "sqlx::migrate!", "ALTER TABLE"]
+docs = ["https://docs.rs/sqlx/latest/sqlx/macro.migrate.html", "https://www.sqlite.org/lang_altertable.html"]
+hints = [
+  'Compare released/0001_create_users.sql with migrations/0001_create_users.sql. The database in production has the checksum of the released file.',
+  'Make 0001 exactly the same as the released file again. The new column belongs in 0002.',
+  'The table already has rows, so a new column that is `NOT NULL` needs a `DEFAULT`.',
+  '''0002 has two statements: `ALTER TABLE users ADD COLUMN plan TEXT NOT NULL DEFAULT 'free';` and an `UPDATE` for the users with more than 10 projects.''',
+]
+
+[[exercise]]
+id = "n_plus_one"
+dir = "06_n_plus_one"
+title = "One question instead of a thousand"
+kind = "optimize"
+mode = "test"
+level = 3
+edit = ["n_plus_one.rs"]
+concepts = ["N+1 queries", "LEFT JOIN", "grouping rows"]
+docs = ["https://www.sqlite.org/lang_select.html", "https://docs.rs/rusqlite/latest/rusqlite/struct.Statement.html"]
+hints = [
+  'The query inside the `for` loop runs once per author. Which single query returns all the books with their authors?',
+  'Select `a.id, a.name, b.title` with a `LEFT JOIN`, sorted by `a.name, a.id, b.year`. Read the title as `Option<String>`.',
+  'Now all rows of one author follow each other. Start a new `AuthorPage` when the id changes, and push the title to the last page.',
+  'Another good way uses two queries: load the authors, load all books, and group the books in a `HashMap<i64, Vec<String>>`.',
+]
+
+[[exercise]]
+id = "connection_pools"
+dir = "07_connection_pools"
+title = "Sharing a few connections"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["connection_pools.rs"]
+concepts = ["connection pools", "deadlocks", "in-memory databases"]
+docs = ["https://docs.rs/sqlx/latest/sqlx/pool/struct.PoolOptions.html", "https://docs.rs/sqlx/latest/sqlx/struct.Pool.html"]
+hints = [
+  'In-memory: if each connection has its own database, how many connections may the pool have? And when may it close that one? Both timeouts accept `None`.',
+  'Count the connections that one call of `sign_up` holds at the same time. What happens when all tasks have the first one and wait for the second?',
+  'Let `write_audit` take a `&mut SqliteConnection` instead of the pool, and use `.execute(conn)`.',
+  'Call it with `write_audit(&mut tx, ...)`: a transaction can be used as a connection. Now the audit line is also part of the transaction.',
+]
+
+[[exercise]]
+id = "diesel_dsl"
+dir = "08_diesel_dsl"
+title = "SQL that the compiler checks"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["diesel_dsl.rs"]
+concepts = ["Diesel", "typed queries", "AsChangeset"]
+docs = ["https://docs.rs/diesel/latest/diesel/prelude/trait.QueryDsl.html", "https://docs.rs/diesel/latest/diesel/query_builder/trait.AsChangeset.html"]
+hints = [
+  '`diesel::insert_into(tasks::table).values(new).returning(Task::as_returning()).get_result(conn)` inserts a task and returns it.',
+  'In `open_tasks`: `let mut query = tasks::table.filter(...).select(Task::as_select()).into_boxed();`, then `if let Some(name) = assignee { query = query.filter(...); }`.',
+  '`diesel::update(tasks::table.find(id)).set(changes)`. `.optional()` turns "not found" into `None`. Diesel returns an error for an empty changeset, so handle that case before: only read the task.',
+  '`workload`: `.group_by(tasks::assignee).select((tasks::assignee, count_star()))` with `diesel::dsl::count_star`.',
+]
+
+[[exercise]]
+id = "sea_orm_entities"
+dir = "09_sea_orm_entities"
+title = "Rows as objects with SeaORM"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["sea_orm_entities.rs"]
+concepts = ["SeaORM", "ActiveModel", "lost updates"]
+docs = ["https://docs.rs/sea-orm/latest/sea_orm/", "https://docs.rs/sea-orm/latest/sea_orm/entity/trait.ActiveModelTrait.html"]
+hints = [
+  '`use sea_orm::entity::prelude::*;` brings most traits. You also need `Set`, `IntoActiveModel`, `ExprTrait` and `QueryOrder` from `sea_orm`.',
+  '`rename`: `let mut active = customer.into_active_model();`, set only `active.name`, then `active.update(db).await`.',
+  '`add_points`: `customer::Entity::update_many().col_expr(customer::Column::Points, Expr::col(customer::Column::Points).add(points))`, with a `filter`, and `exec(db)`. The result has `rows_affected`.',
+  '`totals`: `customer::Entity::find().find_with_related(order::Entity)` gives a `Vec<(customer::Model, Vec<order::Model>)>`. Add up the cents as `i64`.',
+]
+
+[[exercise]]
+id = "redis_protocol"
+dir = "10_redis_protocol"
+title = "What a Redis client really sends"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["redis_protocol.rs"]
+concepts = ["Redis", "RESP", "incremental parsing"]
+docs = ["https://redis.io/docs/latest/develop/reference/protocol-spec/", "https://docs.rs/bytes/latest/bytes/struct.BytesMut.html"]
+hints = [
+  'Start with `write_to`. It needs only `format!` and `extend_from_slice`. The length of a text is `t.len()` in bytes.',
+  'Parse without changing `buf`: keep a position `pos` that starts at 0 and moves forward. Only when the whole command is there, remove `pos` bytes with `buf.split_to(pos)`.',
+  'A helper pays off: `fn read_len(buf: &[u8], pos: &mut usize, mark: u8) -> Result<Option<usize>, ProtocolError>` reads one line like `*3\r\n` or `$5\r\n`. `None` means the line is not complete.',
+  'After `$5\r\n` take exactly 5 bytes and then expect `\r\n`. Never search for the end of a text. `buf.get(a..b)` returns `None` when the bytes have not arrived yet.',
+  'Check the length against `MAX_LEN` as soon as you know it. Accept only digits: `parse` would also take `+3`.',
+]
+
+[[exercise]]
+id = "moka_cache"
+dir = "11_moka_cache"
+title = "Caching without surprises"
+kind = "fix"
+mode = "test"
+level = 3
+edit = ["moka_cache.rs"]
+concepts = ["caching", "cache stampede", "invalidation"]
+docs = ["https://docs.rs/moka/latest/moka/future/struct.Cache.html"]
+hints = [
+  'The builder has `max_capacity`. For the stampede, look for methods of `Cache` whose names end in `get_with`.',
+  '`try_get_with(id, future)` runs the future for one task only, and stores the value only if it is `Ok`. Its error is an `Arc<Failure>`. `(*e).clone()` gets the `Failure` out.',
+  'After a rename the old entry has to go: `self.names.invalidate(&id).await`.',
+  'Think about the order in `rename`. If you invalidate first, a reader can load the old name while the new one is still on its way to the database.',
+]
+
+[[exercise]]
+id = "bank_ledger"
+dir = "12_bank_ledger"
+title = "Project: money that never gets lost"
+kind = "project"
+mode = "test"
+level = 4
+edit = ["bank_ledger.rs"]
+concepts = ["double-entry ledger", "idempotency keys", "write locks"]
+docs = ["https://docs.rs/rusqlite/latest/rusqlite/enum.TransactionBehavior.html", "https://www.sqlite.org/lang_transaction.html"]
+hints = [
+  'Begin with `balance`. The sum of no rows is NULL: `SELECT coalesce(sum(cents), 0) FROM entries WHERE account = ?1`. An unknown account is an error, so look into `accounts` first.',
+  'Write small helpers that take a `&Connection`. You can pass them `&tx` or `&self.conn`.',
+  '`transfer`: check the amount, start an `Immediate` transaction, look for the key, check the accounts and the balance, insert one transfer and two entries, commit. Each early `return` undoes everything.',
+  'If `threads_can_not_spend_the_same_money` reports a locked database, a transaction has read before it had the write lock.',
+  '`statement`: join `entries` with `transfers` for the key, sort by `entries.id`, and add up the balance in a loop. SQL can do it too: `sum(e.cents) OVER (ORDER BY e.id)`.',
+]

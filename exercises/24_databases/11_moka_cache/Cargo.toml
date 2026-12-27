@@ -1,0 +1,16 @@
+[package]
+name = "moka_cache"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "moka_cache.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+moka.workspace = true
+tokio.workspace = true

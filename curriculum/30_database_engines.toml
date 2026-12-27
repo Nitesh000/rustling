@@ -1,0 +1,145 @@
+id = "30_database_engines"
+title = "Database engines"
+part = "Deep Rust"
+summary = 'How databases work inside: logs, trees, caches and snapshots. You build the parts yourself, and then use an engine that has them all.'
+
+[[exercise]]
+id = "log_storage"
+dir = "01_log_storage"
+title = "The simplest fast database"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["log_storage.rs"]
+concepts = ["append-only files", "in-memory index", "compaction"]
+docs = ["https://doc.rust-lang.org/std/io/trait.Seek.html", "https://doc.rust-lang.org/std/fs/fn.rename.html"]
+hints = [
+  'Write one private `append(key, value_len, value)` for `set` and `remove`. It returns where the value starts in the file.',
+  'Reading moves the position in the file. Before you write, go to the end with `self.file.seek(SeekFrom::Start(self.end))`.',
+  '`open`: loop while the position is smaller than the length of the file. Read the two lengths and the key, then remember the place of the value or remove the key from the index. Skip the value with `seek_relative`.',
+  '`compact`: open a second `LogStore` with a temporary name in the same folder, `set` all current values, call `sync_all`, and rename it to `self.path`. Then `*self = new`, and give it the right path.',
+]
+
+[[exercise]]
+id = "write_ahead_log"
+dir = "02_write_ahead_log"
+title = "Surviving a power failure"
+kind = "fix"
+mode = "test"
+level = 4
+edit = ["write_ahead_log.rs"]
+concepts = ["write-ahead log", "checksums", "crash recovery"]
+docs = ["https://docs.rs/crc32fast/latest/crc32fast/struct.Hasher.html", "https://www.sqlite.org/wal.html"]
+hints = [
+  'Write a function `checksum(size: [u8; 4], data: &[u8]) -> u32` and use it in both places.',
+  'Read the whole file into a `Vec<u8>`. A helper `first_record(&[u8]) -> Option<&[u8]>` returns `None` for everything that is wrong: too few bytes, a length that is too large, a wrong checksum.',
+  'Never use `vec![0; size]` with a length that is not checked. `rest.get(..size)` returns `None` if there are not enough bytes.',
+  'After the loop: `file.set_len(pos)`, and then `file.seek(SeekFrom::Start(pos))`, because `set_len` does not move the position.',
+]
+
+[[exercise]]
+id = "b_tree"
+dir = "03_b_tree"
+title = "How databases find a row"
+kind = "complete"
+mode = "test"
+level = 5
+edit = ["b_tree.rs"]
+concepts = ["B-tree", "recursive data structures", "range scans"]
+docs = ["https://doc.rust-lang.org/std/primitive.slice.html#method.binary_search_by", "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.split_off"]
+hints = [
+  '`self.entries.binary_search_by(|(k, _)| k.cmp(key))` returns `Ok(i)` if entry i has the key, and `Err(i)` if it can only be in child i. `get` is a loop with this.',
+  'Write a recursive `insert` for `Node`. It returns the old value, and a split if the node got too full: the middle entry and a new right node.',
+  'The parent puts the middle entry at `entries[i]` and the right node at `children[i + 1]`. Then it checks its own size.',
+  'Splitting: `split_off(half + 1)` gives the right half of the entries, and `pop()` the middle one. The children of an inner node are split with `split_off(half + 1)` too.',
+  '`range` in a node: start at `partition_point(|(k, _)| k < from)`. For each i from there: first visit child i, then take entry i, or stop if it is not smaller than `to`.',
+]
+
+[[exercise]]
+id = "bloom_filters"
+dir = "04_bloom_filters"
+title = '"Certainly not" is a useful answer'
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["bloom_filters.rs"]
+concepts = ["Bloom filters", "bit operations", "stable hashes"]
+docs = ["https://doc.rust-lang.org/std/primitive.f64.html#method.ln", "https://doc.rust-lang.org/std/primitive.u64.html#method.from_le_bytes"]
+hints = [
+  '`new`: calculate with `f64`, and use `std::f64::consts::LN_2`. Round the bits up with `(bits / 64.0).ceil()` words, and k with `.round()`. `n.max(1)` avoids a division by zero.',
+  'Bit number `bit` is in word `bit / 64`, and its mask is `1 << (bit % 64)`. Set it with `|=`, test it with `& mask != 0`.',
+  'Write one function that gives the positions of a key, and use it in `insert` and in `may_contain`. Use `wrapping_add` and `wrapping_mul`: the numbers are large.',
+  '`from_bytes`: `bytes.split_first_chunk::<4>()` for k, and `chunks_exact(8)` for the words. Its `remainder()` must be empty.',
+]
+
+[[exercise]]
+id = "page_cache"
+dir = "05_page_cache"
+title = "Test the heart of a database"
+kind = "write tests"
+mode = "mutate"
+level = 4
+edit = ["tests.rs"]
+target = "page_cache.rs"
+concepts = ["page cache", "LRU", "testing with a fake disk"]
+docs = ["https://doc.rust-lang.org/book/ch11-01-writing-tests.html"]
+hints = [
+  'Take the rules in the comment one by one, and write a test for each. A cache with a capacity of 1 or 2 is the easiest to think about.',
+  '`cache.disk().reads` shows which pages had to be loaded. After reading 1, 2, 1, 3 with a capacity of 2, which page is gone? Read it and look at `reads`.',
+  'There are two ways to a dirty page: writing a page that is new in the cache, and reading it first and then writing. Test both.',
+  'Flush twice and look at `cache.disk().writes`. Also let a page that never changed leave the cache: nothing may be written.',
+  'Set `cache.disk_mut().broken = true`, try to push out a dirty page and to flush, then repair the disk. The change must still reach the disk.',
+]
+
+[[exercise]]
+id = "mvcc"
+dir = "06_mvcc"
+title = "Readers and writers that don't wait"
+kind = "complete"
+mode = "test"
+level = 5
+edit = ["mvcc.rs"]
+concepts = ["MVCC", "snapshot isolation", "write conflicts"]
+docs = ["https://www.postgresql.org/docs/current/mvcc-intro.html", "https://doc.rust-lang.org/std/collections/struct.BTreeMap.html"]
+hints = [
+  '`get`: look into `writes` first. If the key is there, that is the answer, even if it is `None`. Otherwise take the last version with `time <= self.begin`.',
+  '`commit`: take the writes out with `std::mem::take(&mut self.writes)` (so it needs `mut self`), and lock once for everything. First check all keys, and only then store.',
+  'There is a conflict if the last version of a key has a time after `self.begin`. All writes of a commit get the same new time.',
+  '`vacuum`: nobody reads earlier than the smallest key in `active`, or `now` if there is none. Of all versions up to this time, only the last one is needed.',
+  'If the first remaining version is a tombstone that is not after this time, it can go too. `retain` removes keys without versions.',
+]
+
+[[exercise]]
+id = "lsm_tree"
+dir = "07_lsm_tree"
+title = "Fast writes by sorting later"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["lsm_tree.rs"]
+concepts = ["LSM tree", "tombstones", "compaction"]
+docs = ["https://doc.rust-lang.org/std/collections/struct.BTreeMap.html", "https://github.com/facebook/rocksdb/wiki/RocksDB-Overview"]
+hints = [
+  '`std::mem::take(&mut self.memtable).into_iter().collect()` turns the memtable into a sorted run. The newest run goes to position 0.',
+  'In `get`, a tombstone is a hit: return `None` at once. `binary_search_by(|(k, _)| k.as_str().cmp(key))` finds a key in a run.',
+  'Merging is easy with a `BTreeMap`: insert the entries from the oldest to the newest run, and newer ones replace older ones. This works for `scan` and for `compact`.',
+  'After `self.runs.drain(..count)`, look whether `self.runs` is empty. Only then no older run is left, and the tombstones may go.',
+]
+
+[[exercise]]
+id = "redb_store"
+dir = "08_redb_store"
+title = "Project: a store on a real engine"
+kind = "project"
+mode = "test"
+level = 4
+edit = ["redb_store.rs"]
+concepts = ["redb", "secondary indexes", "pagination by key"]
+docs = ["https://docs.rs/redb/latest/redb/", "https://docs.rs/redb/latest/redb/struct.Table.html"]
+hints = [
+  'You need the traits `ReadableDatabase` (for `begin_read`) and `ReadableTable` (for `get` and `range` on a table that is open for writing).',
+  '`insert` returns the old value, if there was one. Its status tells you which entry to remove from the index. Then insert the new entry.',
+  'Open both tables in an inner block `{ ... }`, so that they are closed before `tx.commit()`. A transaction that is dropped changes nothing.',
+  '`change_status`: read the order in the write transaction, not before it. Copy it into an `Order`, because the guard from `get` borrows the table.',
+  'A page is `index.range((status, first)..=(status, u64::MAX))?.take(limit)`, where `first` is `after + 1`, or 0. Mind `u64::MAX`.',
+]

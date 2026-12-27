@@ -1,0 +1,15 @@
+[package]
+name = "nom_parser"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "nom_parser.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+nom.workspace = true

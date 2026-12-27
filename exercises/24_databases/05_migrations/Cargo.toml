@@ -1,0 +1,17 @@
+[package]
+name = "migrations"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[lib]
+path = "migrations.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+sqlx.workspace = true
+tokio.workspace = true

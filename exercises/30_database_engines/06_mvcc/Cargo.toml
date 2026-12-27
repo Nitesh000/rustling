@@ -1,0 +1,12 @@
+[package]
+name = "mvcc"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "mvcc.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

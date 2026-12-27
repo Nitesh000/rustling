@@ -1,0 +1,18 @@
+[package]
+name = "sea_orm_entities"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "sea_orm_entities.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+sea-orm.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

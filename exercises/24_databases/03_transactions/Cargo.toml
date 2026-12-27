@@ -1,0 +1,15 @@
+[package]
+name = "transactions"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "transactions.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+rusqlite.workspace = true
