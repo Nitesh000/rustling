@@ -1,0 +1,16 @@
+[package]
+name = "observability_agent"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "observability_agent.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+tokio.workspace = true
+tokio-util.workspace = true

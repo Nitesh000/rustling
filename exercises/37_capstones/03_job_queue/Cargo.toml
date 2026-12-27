@@ -1,0 +1,18 @@
+[package]
+name = "job_queue"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "job_queue.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+rusqlite.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

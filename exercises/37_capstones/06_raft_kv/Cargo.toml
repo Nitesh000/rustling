@@ -1,0 +1,15 @@
+[package]
+name = "raft_kv"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "raft_kv.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+rand.workspace = true

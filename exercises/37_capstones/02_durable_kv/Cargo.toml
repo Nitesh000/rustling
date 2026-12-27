@@ -1,0 +1,18 @@
+[package]
+name = "durable_kv"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "durable_kv.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+crc32fast.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

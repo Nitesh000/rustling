@@ -1,0 +1,16 @@
+[package]
+name = "load_balancer"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "load_balancer.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+tokio.workspace = true
+tokio-util.workspace = true

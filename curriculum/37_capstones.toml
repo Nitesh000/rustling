@@ -1,0 +1,148 @@
+id = "37_capstones"
+title = "Capstone projects"
+part = "Industry expert"
+summary = 'Eight programs of the size and kind that people get paid for. You get the types, the function signatures and an order of steps. The code is yours.'
+
+[[exercise]]
+id = "url_shortener"
+dir = "01_url_shortener"
+title = "Capstone: URL shortener"
+edit = ["url_shortener.rs", "code.rs", "store.rs"]
+kind = "project"
+mode = "test"
+level = 4
+concepts = ["axum", "rusqlite", "REST design", "input validation", "spawn_blocking", "layers"]
+docs = ["https://docs.rs/axum/latest/axum/", "https://docs.rs/rusqlite/latest/rusqlite/", "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/307"]
+hints = [
+  'The order of the steps matters: code.rs has no dependencies, store.rs needs only code.rs. Run the tests after each file and look at those whose names start with `code_` or `store_`.',
+  'Base 62: take `n % 62` as the last digit, divide by 62, and repeat for exactly 6 digits. Fill an array from the back.',
+  '`create` without an alias: in one transaction insert a row without a code, read `last_insert_rowid()`, compute the code, update the row. If the update hits the UNIQUE rule, somebody has this code as an alias: delete the row and take the next id.',
+  'To recognize a UNIQUE error: `Err(rusqlite::Error::SqliteFailure(e, _)) if e.code == rusqlite::ErrorCode::ConstraintViolation`.',
+  'Handlers return `Result<impl IntoResponse, ApiError>`. Let `ApiError` be a struct with a `StatusCode` and a message, and implement `IntoResponse` for it once. Take the body as `Result<Json<NewLink>, JsonRejection>` to turn broken JSON into the same kind of answer.',
+]
+
+[[exercise]]
+id = "durable_kv"
+dir = "02_durable_kv"
+title = "Capstone: a store that survives crashes"
+edit = ["durable_kv.rs", "record.rs"]
+kind = "project"
+mode = "test"
+level = 5
+concepts = ["write-ahead log", "checksums", "crash recovery", "fsync", "compaction", "atomic rename"]
+docs = ["https://docs.rs/crc32fast/latest/crc32fast/", "https://doc.rust-lang.org/std/fs/struct.File.html#method.sync_data", "https://en.wikipedia.org/wiki/Bitcask"]
+hints = [
+  'record.rs first. Build the payload in a `Vec`, then the header from its length and checksum. Read numbers with `u32::from_le_bytes(buf[0..4].try_into().unwrap())` after you have checked that there are enough bytes.',
+  '`open`: read the whole file with `fs::read`, call `decode` in a loop and move a position forward. On `Incomplete`, shorten the file to the position with the helper `cut` and stop.',
+  'A record with a wrong checksum is a broken write only if it ends exactly at the end of the file. With more data behind it, the disk has damaged something old. Then stop with `Corrupt`, because cutting would throw away good data.',
+  '`write`: first `write_all`, then `sync_data`, and only then change the map. If the write fails, the map must not claim something else than the file.',
+  '`compact`: write all pairs into a new file, `sync_all`, then `fs::rename` over the old one. The rename happens completely or not at all. Afterwards open the log again: the old handle still points to the old file.',
+]
+
+[[exercise]]
+id = "job_queue"
+dir = "03_job_queue"
+title = "Capstone: background jobs"
+edit = ["job_queue.rs", "worker.rs"]
+kind = "project"
+mode = "test"
+level = 5
+concepts = ["job queue", "leases", "at-least-once", "retries with backoff", "dead letters", "atomic UPDATE ... RETURNING"]
+docs = ["https://www.sqlite.org/lang_returning.html", "https://docs.rs/rusqlite/latest/rusqlite/struct.Connection.html", "https://doc.rust-lang.org/std/panic/fn.catch_unwind.html"]
+hints = [
+  '`enqueue` with a unique key: `INSERT ... ON CONFLICT DO NOTHING` changes 0 rows if the job is already there. Then look up its id. Do both in one transaction.',
+  '''`claim` in one statement: `UPDATE jobs SET state = 'running', attempt = attempt + 1, lease_until = ? WHERE id = (SELECT id FROM jobs WHERE ... ORDER BY ... LIMIT 1) RETURNING ...`. With a SELECT first and an UPDATE after it, two workers can get the same job.''',
+  'A job can be claimed if it is ready and its time has come, or if it is running and its lease is over. Before that, send jobs to `dead` that are running, whose lease is over and that have no attempt left.',
+  '''`complete`, `fail` and `extend` all end with `WHERE id = ? AND attempt = ? AND state = 'running'`. The attempt number is the proof that the job is still ours. If 0 rows changed, it is not.''',
+  'In `work_one` use `catch_unwind(AssertUnwindSafe(|| handler(&job)))`. The text of a panic is in the payload as `&str` or as `String`: try `downcast_ref` for both.',
+]
+
+[[exercise]]
+id = "load_balancer"
+dir = "04_load_balancer"
+title = "Capstone: load balancer"
+edit = ["load_balancer.rs", "pool.rs"]
+kind = "project"
+mode = "test"
+level = 5
+concepts = ["TCP proxy", "least connections", "health checks", "failover", "RAII guards", "tokio"]
+docs = ["https://docs.rs/tokio/latest/tokio/io/fn.copy_bidirectional.html", "https://docs.rs/tokio-util/latest/tokio_util/task/task_tracker/struct.TaskTracker.html"]
+hints = [
+  'Get all `pool_` tests to pass first. To compare the load of two backends without fractions, multiply crosswise: a is less busy than b if `a.active * b.weight < b.active * a.weight`.',
+  'For the turns: look at the backends in the order `(next + i) % len`, keep the first with the lowest load, and set `next` to the place after the chosen one.',
+  '`Lease` holds an `Arc<Pool>` and the index. Its `Drop` subtracts one. So a place comes back also when a task is aborted or panics.',
+  'In `connect`, keep a list of the addresses that you have tried. Ask `pool.pick(&tried)` until it returns `None`. `timeout(limit, TcpStream::connect(addr))` has two levels of errors, and both mean: report a failure, try the next one.',
+  'In `serve`, use `tokio::select!` over `stop.cancelled()` and `listener.accept()`. Start each connection with `tracker.spawn`. At the end: drop the listener, `tracker.close()`, `tracker.wait().await`.',
+]
+
+[[exercise]]
+id = "redis_server"
+dir = "05_redis_server"
+title = "Capstone: your own Redis server"
+edit = ["redis_server.rs", "resp.rs", "db.rs"]
+kind = "project"
+mode = "test"
+level = 5
+concepts = ["RESP protocol", "incremental parsing", "pipelining", "expiry", "TCP server", "shared state"]
+docs = ["https://redis.io/docs/latest/develop/reference/protocol-spec/", "https://redis.io/docs/latest/commands/", "https://tokio.rs/tokio/tutorial"]
+hints = [
+  'resp.rs: walk through the buffer with a position and change the buffer only when the whole command is there. A small helper `line(buf, pos) -> Result<Option<(number, next position)>, ProtocolError>` that expects a type byte does most of the work.',
+  'Split a finished command off with `buf.split_to(end).freeze()`. Then `slice(range)` gives each argument as `Bytes` without a copy.',
+  'db.rs: one helper `fn live(&mut self, now, key) -> Option<&mut Entry>` that first removes an expired entry. If every command goes through it, no command can see an expired key.',
+  'Match on the upper case name and the slice of arguments together: `match (name.as_str(), args) { ("GET", [key]) => ..., ("DEL", keys @ [_, ..]) => ... }`. Known names that arrive at the end have a wrong number of arguments.',
+  'The connection loop: parse and execute until `parse` returns `None`, collect all replies in one buffer, write it once, then read more. That is pipelining, and it comes for free. Lock the database for one command and never across an `.await`.',
+]
+
+[[exercise]]
+id = "raft_kv"
+dir = "06_raft_kv"
+title = "Capstone: a replicated store with Raft"
+edit = ["raft_kv.rs", "kv.rs"]
+kind = "project"
+mode = "test"
+level = 5
+concepts = ["Raft", "consensus", "leader election", "log replication", "commit rules", "network partitions", "exactly once"]
+docs = ["https://raft.github.io/raft.pdf", "https://raft.github.io/", "https://thesecretlivesofdata.com/raft/"]
+hints = [
+  'Keep page 4 of the Raft paper open (figure 2): it is the whole algorithm on one page. Work through the tests in the order `kv_`, `election_`, `log_`, `commit_`, `sim_`.',
+  '`Vote`: compare the logs as pairs: `(last_term, last_index) >= (own last term, own last index)`. Remember the vote in `disk` and allow the same candidate to ask twice.',
+  '`on_append`: walk through the new entries. If the own log has an entry with the same term at that index, skip it. Only at the first difference cut the log and add the rest. If you always cut, a late message removes entries that are already committed.',
+  'A follower commits up to `min(commit of the leader, index of the last entry of this message)`. What lies behind it may be an old leftover that the leader has not checked.',
+  '`advance_commit`: put the match indices of all nodes into a list, the own one is the last index, and sort them. The value at position `(n - 1) / 2` is stored on a majority. Commit it only if `term_at(index)` is the current term.',
+]
+
+[[exercise]]
+id = "script_interpreter"
+dir = "07_script_interpreter"
+title = "Capstone: a scripting language"
+edit = ["script_interpreter.rs", "lexer.rs", "parser.rs", "interp.rs"]
+kind = "project"
+mode = "test"
+level = 5
+concepts = ["lexer", "recursive descent", "operator precedence", "closures", "environments", "resource limits"]
+docs = ["https://craftinginterpreters.com/contents.html", "https://matklad.github.io/2020/04/13/simple-but-powerful-pratt-parsing.html"]
+hints = [
+  'Lexer: loop over `chars().peekable()`. For `=`, `!`, `<` and `>` look whether a `=` follows with `next_if_eq`. Read a whole word first and decide only then whether it is a keyword, or else `fnord` begins with the keyword `fn`.',
+  'Precedence: `binary(min)` parses one `unary`, and then loops as long as the next token is an operator with a level of at least `min`. The right side is `binary(level + 1)`. With `binary(level)`, `10 - 3 - 2` would become `10 - (3 - 2)`.',
+  '`return` can happen deep inside of loops and blocks. Let `block` give back `Flow::Return(value)` and pass it up through every `while` and `if` until the call catches it.',
+  'A function value keeps an `Rc` to the environment where it was created. A call makes a new environment whose parent is that one, and not the one of the caller.',
+  '`and` and `or` must not evaluate the right side if the left side decides. So handle them before you evaluate both sides for the other operators.',
+]
+
+[[exercise]]
+id = "observability_agent"
+dir = "08_observability_agent"
+title = "Capstone: a monitoring agent"
+edit = ["observability_agent.rs", "parse.rs", "aggregate.rs", "alerts.rs"]
+kind = "project"
+mode = "test"
+level = 5
+concepts = ["StatsD", "Prometheus text format", "sliding windows", "percentiles", "alerting", "UDP", "bounded memory"]
+docs = ["https://github.com/statsd/statsd/blob/master/docs/metric_types.md", "https://prometheus.io/docs/instrumenting/exposition_formats/", "https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/"]
+hints = [
+  'parse.rs: `rsplit_once` and `split` do it all. Cut at `|` first: the first part is `name:value`, the second the type, and the rest are optional parts that begin with `@` or `#`. Check numbers with `is_finite`, because "NaN" and "inf" are valid for `parse::<f64>()`.',
+  'Sort and deduplicate the tags. Otherwise `a:1,b:2` and `b:2,a:1` become two series for the same thing.',
+  'aggregate.rs: a window is a `VecDeque<(i64, f64)>`. Remove from the front while the time is `<= now - WINDOW_MS`. Counters use it for the rate, timers for the percentiles.',
+  'Percentile (nearest rank) of n sorted values: the element with the number `ceil(p * n)`, counted from 1. Sort with `f64::total_cmp`.',
+  'alerts.rs: keep for each rule the state `Ok`, `Pending { since }` or `Firing`, and match on (state, is the value above the limit). An event is created only when the state changes to Firing or back from it.',
+]

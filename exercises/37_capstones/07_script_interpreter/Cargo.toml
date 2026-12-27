@@ -1,0 +1,12 @@
+[package]
+name = "script_interpreter"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "script_interpreter.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
