@@ -1,0 +1,39 @@
+# ci_pipeline: Nobody merges a broken build (one possible solution)
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Enough to download the code. A job that has to write gets its own permissions.
+permissions:
+  contents: read
+
+# A new push to the same branch makes the old run useless, so stop it.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Quick checks in a job of their own: the answer comes after a minute.
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: cargo fmt --all --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+
+  test:
+    strategy:
+      # See all systems that fail, not only the first one.
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: cargo test --locked

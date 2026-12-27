@@ -1,0 +1,125 @@
+id = "23_auth_clients"
+title = "Auth, security & HTTP clients"
+part = "Crates for work"
+summary = 'Passwords, tokens, checked input and rate limits on the server side, and HTTP clients that survive bad days.'
+
+[[exercise]]
+id = "password_hashing"
+dir = "01_password_hashing"
+title = "When the database leaks"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["password_hashing.rs"]
+concepts = ["argon2", "salt", "timing attacks"]
+docs = ["https://docs.rs/argon2/latest/argon2/", "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"]
+hints = [
+  '`hash` is the line from the explanation. It needs `use argon2::password_hash::PasswordHasher;`.',
+  'For `matches`, read the text with `argon2::password_hash::phc::PasswordHash::new(stored)?` and call `verify_password` (from the trait `PasswordVerifier`). Only `Err(Error::PasswordInvalid)` means "wrong password".',
+  '`argon2::Params::try_from(&hash)?` gives the costs of a stored hash, `self.argon2.params()` gives ours. Compare `m_cost()` and `t_cost()`.',
+  'In `login`, check the password against `self.dummy` if there is no user, throw the result away, and always answer `Denied`.',
+]
+
+[[exercise]]
+id = "jwt_tokens"
+dir = "02_jwt_tokens"
+title = "Tickets that anybody can print"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["jwt_tokens.rs"]
+concepts = ["JWT", "signatures", "claims"]
+docs = ["https://docs.rs/jsonwebtoken/latest/jsonwebtoken/struct.Validation.html", "https://datatracker.ietf.org/doc/html/rfc8725"]
+hints = [
+  'The two functions check different things. Would one function that checks a token and returns its claims be enough for both?',
+  '`Validation::new` has good defaults, and three lines switch them off. `set_audience` and `set_required_spec_claims` make it stricter.',
+  '''A function with "insecure" in its name doesn't look at the signature.''',
+  'The library knows nothing about our own claim `kind`. Compare it yourself after `decode`.',
+]
+
+[[exercise]]
+id = "request_validation"
+dir = "03_request_validation"
+title = "Parsed is not yet valid"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["request_validation.rs"]
+concepts = ["validator", "FromRequest", "custom extractors"]
+docs = ["https://docs.rs/validator/latest/validator/", "https://docs.rs/axum/latest/axum/extract/trait.FromRequest.html"]
+hints = [
+  'The rules are `email(message = "...")`, `length(min = 1, max = 60, message = "...")` and `range(min = 1, max = 8, message = "...")`, each in a `#[validate(...)]`.',
+  '`ValidationError::new("voucher").with_message("is not a voucher".into())` makes an error with a text.',
+  'Inside `from_request`, call the extractor of axum: `Json::<T>::from_request(request, state).await`, and turn its rejection into a `Response` with `into_response`.',
+  '`errors.field_errors()` is a map from the field name to its problems. Collect `p.message` of each into a map of lists and answer with `(StatusCode::UNPROCESSABLE_ENTITY, Json(...)).into_response()`.',
+]
+
+[[exercise]]
+id = "rate_limits"
+dir = "04_rate_limits"
+title = "One guest must not eat the whole buffet"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["rate_limits.rs"]
+concepts = ["governor", "429", "Retry-After"]
+docs = ["https://docs.rs/governor/latest/governor/", "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"]
+hints = [
+  'Read the header with `request.headers().get("x-api-key").and_then(|v| v.to_str().ok())`, and return `StatusCode::UNAUTHORIZED.into_response()` if it is missing.',
+  '`limiter.check_key(&key)` wants a `&String`. On `Err(not_until)`, ask `not_until.wait_time_from(limiter.clock().now())`.',
+  'Round up with `wait.as_millis().div_ceil(1000)`. A response can be `(StatusCode::TOO_MANY_REQUESTS, [(header::RETRY_AFTER, seconds.to_string())])`.',
+]
+
+[[exercise]]
+id = "http_client"
+dir = "05_http_client"
+title = "A stand-in for the other server"
+kind = "write tests"
+mode = "mutate"
+level = 3
+edit = ["tests.rs"]
+target = "http_client.rs"
+concepts = ["reqwest", "wiremock", "testing failures"]
+docs = ["https://docs.rs/wiremock/latest/wiremock/", "https://docs.rs/reqwest/latest/reqwest/"]
+hints = [
+  'Go through the code line by line and ask: which test would fail if this line was missing? The token, the timeout and each `match` arm need one.',
+  'Statuses to try: 404 and 500 for `stock`, 409 and 503 for `reserve`. For the last one, let the body look like a success.',
+  'Add `bearer_token("secret")` and `body_json(...)` to a mock. A wrong request then gets a 404 instead of the good answer. Use a `count` of 2 or more.',
+  'For the address of `stock("tea/green")`, answer any request and look at it afterwards: `server.received_requests().await.unwrap()[0].url.path()`.',
+  'For the timeout, make a client with 100 ms and an answer with `.set_delay(Duration::from_secs(5))`. The result must be an `Err`.',
+]
+
+[[exercise]]
+id = "client_retries"
+dir = "06_client_retries"
+title = "Try again, but politely"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["client_retries.rs"]
+concepts = ["retries", "backoff", "jitter"]
+docs = ["https://docs.rs/reqwest/latest/reqwest/struct.Request.html", "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After"]
+hints = [
+  'Write `delay` first, it is pure arithmetic. `2u32.saturating_pow(attempt - 1)`, `Duration::saturating_mul`, `min`, `mul_f64` and `max` are all you need, in this order.',
+  '`may_repeat` is a `matches!` on `*request.method()`, or `request.headers().contains_key("idempotency-key")`.',
+  'In `send`, loop over `1..policy.attempts`: send a copy, return the result if it is good or hopeless, else sleep. The last attempt comes after the loop and sends the request itself.',
+  'An `Err` from `execute` means that there was no answer, so it counts as "can get better". Read `retry-after` from `Ok` answers with `parse::<u64>()`.',
+]
+
+[[exercise]]
+id = "sessions_api"
+dir = "07_sessions_api"
+title = "Project: sign up, log in, log out"
+kind = "project"
+mode = "test"
+level = 4
+edit = ["sessions_api.rs"]
+concepts = ["sessions", "cookies", "FromRequestParts"]
+docs = ["https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html", "https://docs.rs/axum/latest/axum/extract/trait.FromRequestParts.html"]
+hints = [
+  'Begin with two small helpers for passwords, both around `spawn_blocking`: `hash(password)` and `password_fits(password, stored: Option<String>)`. You know the inside from `password_hashing`.',
+  'An id is `rand::random::<[u8; 32]>()` as hex. `Sha256::digest(&id)` (with `use sha2::Digest`) gives the bytes for the key in `db.sessions`.',
+  'Make an extractor `Current` with the key and the email: `impl FromRequestParts<Arc<Db>> for Current`, with `type Rejection = StatusCode`. It splits the `cookie` header at `;` and `=`, and checks `expires` too.',
+  '/logout may take `Result<Current, StatusCode>`, so it also works when the session is gone already.',
+  '/password ends with `sessions.retain(|key, s| s.email != current.email || *key == current.key)`.',
+]

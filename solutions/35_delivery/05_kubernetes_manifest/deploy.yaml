@@ -1,0 +1,74 @@
+# kubernetes_manifest: The update nobody notices (one possible solution)
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+spec:
+  # One machine may fail, and the shop stays open.
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      # First start a new pod, and stop an old one when the new one is ready.
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: shop
+  template:
+    metadata:
+      labels:
+        app: shop
+    spec:
+      # 45 seconds for open requests, and some more. After that comes SIGKILL.
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: shop
+          # Never the same tag twice: then a rollback really brings back the old one.
+          image: registry.example.com/shop:1.8.3
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: shop-db
+                  key: password
+          # The database is down: send no requests here, but don't restart.
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+          # Only for a program that is stuck. It looks at nothing outside.
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi
+            # No limit for the cpu: it would slow us down while others are idle.
+            limits:
+              memory: 256Mi
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop
+spec:
+  selector:
+    app: shop
+  ports:
+    - port: 80
+      # The name of the port above, so that the number stands in one place only.
+      targetPort: http

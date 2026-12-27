@@ -1,0 +1,25 @@
+[package]
+name = "api_errors"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "api_errors.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+axum.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+http-body-util.workspace = true
+tokio.workspace = true
+tower.workspace = true
+tracing-subscriber.workspace = true

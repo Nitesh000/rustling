@@ -1,0 +1,15 @@
+[package]
+name = "password_hashing"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "password_hashing.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+argon2.workspace = true

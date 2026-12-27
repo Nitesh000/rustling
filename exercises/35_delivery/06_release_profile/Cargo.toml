@@ -1,0 +1,15 @@
+[package]
+name = "release_profile"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "parser.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+toml.workspace = true

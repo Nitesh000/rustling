@@ -1,0 +1,19 @@
+[package]
+name = "opentelemetry_traces"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "opentelemetry_traces.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+opentelemetry.workspace = true
+opentelemetry_sdk.workspace = true
+tracing.workspace = true
+tracing-opentelemetry.workspace = true
+tracing-subscriber.workspace = true

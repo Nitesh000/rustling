@@ -1,0 +1,15 @@
+[package]
+name = "protobuf_messages"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "protobuf_messages.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+prost.workspace = true

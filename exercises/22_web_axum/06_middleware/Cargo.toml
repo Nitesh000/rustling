@@ -1,0 +1,20 @@
+[package]
+name = "middleware"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "middleware.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+axum.workspace = true
+
+[dev-dependencies]
+http-body-util.workspace = true
+tokio.workspace = true
+tower.workspace = true

@@ -1,0 +1,20 @@
+[package]
+name = "tower_layers"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "tower_layers.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+axum.workspace = true
+tower.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+http-body-util.workspace = true

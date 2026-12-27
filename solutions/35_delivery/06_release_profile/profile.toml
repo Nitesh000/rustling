@@ -1,0 +1,29 @@
+# release_profile: One program, three ways to build it (one possible solution)
+
+[profile.release]
+opt-level = 3 # the default. "z" is smaller and slower
+lto = "thin" # nearly as good as "fat", in a fraction of the build time
+codegen-units = 1
+# Integer checks cost very little. A wrong sum costs a lot.
+overflow-checks = true
+# Tokio and most servers catch a panic of one request. "abort" ends the process,
+# and with it hundreds of requests that were fine. It is the default anyway.
+panic = "unwind"
+# Without this, a backtrace has only names. The file grows, the speed is the same.
+debug = "line-tables-only"
+
+[profile.profiling]
+inherits = "release" # so we measure the program that really runs
+debug = true
+strip = false
+
+[profile.small]
+inherits = "release"
+opt-level = "z"
+lto = true
+panic = "abort"
+debug = false
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 3

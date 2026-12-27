@@ -1,0 +1,20 @@
+[package]
+name = "web_sockets"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "web_sockets.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+axum.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tokio-tungstenite.workspace = true
+futures.workspace = true

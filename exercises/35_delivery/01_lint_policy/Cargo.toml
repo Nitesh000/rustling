@@ -1,0 +1,12 @@
+[package]
+name = "lint_policy"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "lint_policy.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

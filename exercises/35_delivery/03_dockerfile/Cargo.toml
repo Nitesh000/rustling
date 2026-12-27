@@ -1,0 +1,15 @@
+[package]
+name = "dockerfile"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "parser.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dev-dependencies]
+serde_json.workspace = true

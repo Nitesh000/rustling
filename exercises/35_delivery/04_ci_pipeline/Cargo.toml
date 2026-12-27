@@ -1,0 +1,15 @@
+[package]
+name = "ci_pipeline"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "parser.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+serde_yaml_ng.workspace = true

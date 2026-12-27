@@ -1,0 +1,103 @@
+id = "25_grpc"
+title = "gRPC & binary formats"
+part = "Crates for work"
+summary = 'How services inside a company talk to each other: protobuf messages, gRPC calls and streams, and how to change a format without breaking anybody. Nothing to install, not even protoc.'
+
+[[exercise]]
+id = "protobuf_messages"
+dir = "01_protobuf_messages"
+title = "Numbers instead of names"
+kind = "fix"
+mode = "test"
+level = 3
+edit = ["protobuf_messages.rs"]
+concepts = ["protobuf", "prost", "field numbers"]
+docs = ["https://protobuf.dev/programming-guides/encoding/", "https://docs.rs/prost/latest/prost/"]
+hints = [
+  '''Compare each `tag` with the number in the description, field by field. The order of the lines in the struct doesn't matter, the numbers do.''',
+  'int32 and sint32 are both an `i32` in Rust, but they are written in different ways.',
+  'An `optional` field is `#[prost(uint32, optional, tag = "...")] pub humidity: Option<u32>`.',
+]
+
+[[exercise]]
+id = "grpc_unary"
+dir = "02_grpc_unary"
+title = "Call a function on another computer"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["grpc_unary.rs"]
+concepts = ["tonic", "Status codes", "deadlines"]
+docs = ["https://docs.rs/tonic/latest/tonic/", "https://grpc.io/docs/guides/status-codes/"]
+hints = [
+  '`request.into_inner()` gives the message, `Ok(Response::new(BalanceReply { cents }))` sends the reply, and `Err(Status::not_found("..."))` ends the call with an error.',
+  'In `transfer`, lock the accounts once, do all checks, compute both new balances, and only then insert them. `checked_sub` and `checked_add` find "too little" and "too much".',
+  'In `balance_of`, build `Request::new(BalanceRequest { ... })`, call `set_timeout` on it, and look at `status.code() == Code::NotFound` in the error case.',
+]
+
+[[exercise]]
+id = "grpc_streaming"
+dir = "03_grpc_streaming"
+title = "Answers that never end"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["grpc_streaming.rs"]
+concepts = ["Streaming", "Stream", "slow clients"]
+docs = ["https://docs.rs/tonic/latest/tonic/struct.Streaming.html", "https://docs.rs/tokio-stream/latest/tokio_stream/wrappers/struct.BroadcastStream.html"]
+hints = [
+  '`tokio_stream::wrappers::BroadcastStream::new(self.feed.subscribe())` turns the receiver into a stream. No task is needed.',
+  '`StreamExt::filter_map` turns each item into `Some(Ok(price))`, `Some(Err(Status::data_loss(...)))` or `None` (skip it). Then return `Ok(Response::new(Box::pin(stream)))`.',
+  'In `upload`, keep count, lowest and highest while you loop over `prices.message().await?`. `u64::MAX` is a good start for the lowest.',
+  '`self.feed.send(price)` gives an error when nobody listens. That is not a problem here.',
+]
+
+[[exercise]]
+id = "grpc_interceptors"
+dir = "04_grpc_interceptors"
+title = "The label anybody can write"
+kind = "debug"
+mode = "test"
+level = 4
+edit = ["grpc_interceptors.rs"]
+concepts = ["interceptors", "metadata", "extensions"]
+docs = ["https://docs.rs/tonic/latest/tonic/service/trait.Interceptor.html", "https://docs.rs/tonic/latest/tonic/struct.Request.html"]
+hints = [
+  'Follow a call without any metadata through `check`. Then follow one with `x-user: admin` and no token.',
+  'Metadata comes from the client, and the client can write anything into it. `extensions` exist only inside the server.',
+  '''Make a type like `#[derive(Clone)] struct Caller(&'static str);`, insert it with `request.extensions_mut().insert(...)` and read it with `request.extensions().get::<Caller>()`.''',
+  'Read the paragraph about the two status codes again. Which one fits a known user who is no admin?',
+]
+
+[[exercise]]
+id = "compact_formats"
+dir = "05_compact_formats"
+title = "How small can it get?"
+kind = "predict"
+mode = "test"
+level = 3
+edit = ["compact_formats.rs"]
+concepts = ["postcard", "varints", "self-describing formats"]
+docs = ["https://postcard.jamesmunns.com/wire-format", "https://docs.rs/postcard/latest/postcard/"]
+hints = [
+  'Write the bytes down on paper. `Some(0.5)` is one byte for `Some` and then the number. A list begins with its length.',
+  '32 bits in groups of 7: four groups are only 28 bits.',
+  'For the last part, imagine the two bytes `07 02` and read them with the new struct, field by field. JSON has the names in it, postcard has not.',
+]
+
+[[exercise]]
+id = "schema_evolution"
+dir = "06_schema_evolution"
+title = "Project: may we ship this .proto?"
+kind = "project"
+mode = "test"
+level = 4
+edit = ["schema_evolution.rs"]
+concepts = ["compatibility", "reserved numbers", "descriptors"]
+docs = ["https://protobuf.dev/programming-guides/proto3/#updating", "https://docs.rs/prost-types/latest/prost_types/struct.DescriptorProto.html"]
+hints = [
+  'Go over the old messages. Find the new one with the same name, or report `MessageRemoved`. Then go over the old fields and find each by its number.',
+  'A helper `is_reserved(message, number)` with `message.reserved_range.iter().any(|r| (r.start()..r.end()).contains(&number))` is used twice: with the new message for removed fields, and with the old message for new fields.',
+  'For the type, compare a pair: `field.r#type` and `field.type_name()`. Before that, replace all five types with the same bytes by one of them, for example with a `match` on `Type::try_from(number)`.',
+  '`field.label() == Label::Repeated` tells whether it is repeated. Report this only if the type is the same.',
+]

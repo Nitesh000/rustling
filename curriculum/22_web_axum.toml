@@ -1,0 +1,156 @@
+id = "22_web_axum"
+title = "Web services with axum"
+part = "Crates for work"
+summary = 'Build HTTP services: routes, JSON, shared state, errors, middleware and WebSockets. The tests call your service directly, so no port or browser is needed.'
+
+[[exercise]]
+id = "routes"
+dir = "01_routes"
+title = "A menu for requests"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["routes.rs"]
+concepts = ["Router", "handlers", "Path"]
+docs = ["https://docs.rs/axum/latest/axum/struct.Router.html", "https://docs.rs/axum/latest/axum/routing/struct.MethodRouter.html"]
+hints = [
+  'Each line of the table in the task becomes one `.route(...)`. Two methods on the same path are one route: `get(a).post(b)`.',
+  'Three of the paths begin with `/api/v1`. Build a small `Router` for `/books` and `/books/{id}`, and hang it into the big one with `.nest("/api/v1", v1)`.',
+  'The answer for everything else is `.fallback(not_found)` on the outer router. A nested router without its own fallback uses the outer one.',
+]
+
+[[exercise]]
+id = "extractors"
+dir = "02_extractors"
+title = "Handlers say what they need"
+kind = "fix"
+mode = "test"
+level = 2
+edit = ["extractors.rs"]
+concepts = ["extractors", "Query", "debug_handler"]
+docs = ["https://docs.rs/axum/latest/axum/extract/index.html", "https://serde.rs/attr-default.html"]
+hints = [
+  'The error says that a type "consumes the request body and thus must be the last argument to the handler function".',
+  'The body arrives as a stream and can be read only once. Move `Json(order)` to the end of the parameters.',
+  'For the query, `#[serde(default)]` above `struct Paging` takes missing fields from `Default`. Which defaults are wrong if you derive it?',
+  '`impl Default for Paging { fn default() -> Self { Paging { page: 1, per_page: 20 } } }`',
+]
+
+[[exercise]]
+id = "json_api"
+dir = "03_json_api"
+title = "What goes in, what comes out"
+kind = "refactor"
+mode = "test"
+level = 3
+edit = ["json_api.rs"]
+concepts = ["Json", "request and response types", "status codes"]
+docs = ["https://docs.rs/axum/latest/axum/struct.Json.html", "https://serde.rs/container-attrs.html"]
+hints = [
+  '`NewUser` needs `Deserialize` and has three fields: display_name, email and password. `UserView` needs `Serialize`.',
+  'Two serde attributes help: `rename_all = "camelCase"` on both, and `deny_unknown_fields` on `NewUser`.',
+  '''Build a `UserRow` by hand in the handler, field by field. The `id` and `is_admin` are your decision and not the client's.''',
+  'End with `(StatusCode::CREATED, [(header::LOCATION, format!("/users/{}", row.id))], Json(UserView { ... }))`.',
+]
+
+[[exercise]]
+id = "shared_state"
+dir = "04_shared_state"
+title = "The show that never sells out"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["shared_state.rs"]
+concepts = ["State", "Arc", "Mutex"]
+docs = ["https://docs.rs/axum/latest/axum/extract/struct.State.html", "https://doc.rust-lang.org/book/ch16-03-shared-state.html"]
+hints = [
+  'Every request gets a clone of `Shop`. What exactly is copied when you clone a struct with a `u32` and a `Vec` in it?',
+  '`Arc<T>` is a pointer, and its clones point to the same value. To change that value you need a lock: `Arc<Mutex<Seats>>`.',
+  'Lock once in `book`, and keep the guard for both the check and the change. If you lock twice, two buyers can both see the last seat.',
+]
+
+[[exercise]]
+id = "api_errors"
+dir = "05_api_errors"
+title = "Errors a client can use"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["api_errors.rs"]
+concepts = ["IntoResponse", "error types", "rejections"]
+docs = ["https://docs.rs/axum/latest/axum/error_handling/index.html", "https://docs.rs/axum/latest/axum/extract/index.html"]
+hints = [
+  '`match &self` gives a tuple of status, code and message for each variant. After the match, build the response once for all.',
+  'A response can be a tuple: `(status, Json(json!({ "error": { "code": code, "message": message } }))).into_response()`.',
+  'A handler parameter can be `body: Result<Json<Transfer>, JsonRejection>`. Then you decide what happens to a bad body.',
+  '`#[from]` on `BadBody` already lets `?` convert: `let Json(t) = body?;`',
+]
+
+[[exercise]]
+id = "middleware"
+dir = "06_middleware"
+title = "The guard at the wrong door"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["middleware.rs"]
+concepts = ["middleware", "layer order", "Extension"]
+docs = ["https://docs.rs/axum/latest/axum/middleware/index.html", "https://docs.rs/axum/latest/axum/struct.Router.html#method.route_layer"]
+hints = [
+  'Go through `app` line by line. Which routes exist already at the moment when `.layer(...)` is called?',
+  'A layer wraps only the routes that were added before it. Make two routers, one for public and one for private routes, and join them with `merge`.',
+  '`.layer` also wraps the answer for unknown paths. `.route_layer` runs only when a route matched.',
+  '`let private = Router::new().route("/me", ...).nest("/admin", admin()).route_layer(from_fn(require_user));` and then `public.merge(private)`',
+]
+
+[[exercise]]
+id = "tower_layers"
+dir = "07_tower_layers"
+title = "Your own middleware crate"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["tower_layers.rs"]
+concepts = ["tower::Service", "tower::Layer", "poll_ready"]
+docs = ["https://docs.rs/tower/latest/tower/trait.Service.html", "https://docs.rs/tower/latest/tower/trait.Layer.html"]
+hints = [
+  '`poll_ready` is one line: pass the question on to `self.inner`.',
+  'In `call`, take the time and call `self.inner.call(request)` right away. That gives a future. Move it into `Box::pin(async move { ... })` and await it there.',
+  'Calling a clone of the inner service is a well-known bug: the clone was never asked whether it is ready.',
+  '`let mut response = answer.await?;` then `response.headers_mut().append("server-timing", value)`, with the value from `HeaderValue::from_str(&format!("app;dur={}", start.elapsed().as_millis()))`.',
+]
+
+[[exercise]]
+id = "web_sockets"
+dir = "08_web_sockets"
+title = "A chat room"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["web_sockets.rs"]
+concepts = ["WebSocket", "broadcast", "select!"]
+docs = ["https://docs.rs/axum/latest/axum/extract/ws/index.html", "https://docs.rs/tokio/latest/tokio/sync/broadcast/index.html"]
+hints = [
+  'Start with `let mut messages = room.subscribe();` and `socket.send("welcome".into()).await?;`. Then comes a `loop` with one `tokio::select!` in it.',
+  'The select has two arms: `from_client = socket.recv() => ...` and `from_room = messages.recv() => ...`. Each is followed by a `match`.',
+  'In the first match: `Some(Ok(Message::Text(text)))` is sent to the room, `Some(Ok(Message::Close(_)))` and `None` return, an error returns too, and any other message does nothing.',
+  'In the second: `Ok(text) => socket.send(text.into()).await?`, `Err(RecvError::Lagged(n)) =>` tell the client, `Err(RecvError::Closed) => return Ok(())`.',
+]
+
+[[exercise]]
+id = "notes_api"
+dir = "09_notes_api"
+title = "Project: a notes service"
+kind = "project"
+mode = "test"
+level = 4
+edit = ["notes_api.rs"]
+concepts = ["REST", "pagination", "optimistic locking"]
+docs = ["https://docs.rs/axum/latest/axum/index.html", "https://docs.rs/axum/latest/axum/extract/struct.DefaultBodyLimit.html"]
+hints = [
+  'Build it in the order of the tests: POST and GET first, then the title rule, PATCH, DELETE, paging, and the error format last.',
+  'A `BTreeMap<u64, Note>` keeps notes sorted, and `range(after + 1..)` starts in the middle. Keep the map and the last used id in one struct behind one `Arc<Mutex<_>>`.',
+  'For the pages, take `limit + 1` notes. If you got one too many, there is a next page. Cut the extra one off, and `next` is the id of the last one left.',
+  'For JSON errors, take `Result<Json<T>, JsonRejection>` in the handlers, or derive an extractor of your own: `#[derive(FromRequest)] #[from_request(via(Json), rejection(ApiError))] struct Body<T>(T);`',
+  'The size limit is `.layer(DefaultBodyLimit::max(16 * 1024))`. In PATCH, compare the version and save under the same lock guard.',
+]

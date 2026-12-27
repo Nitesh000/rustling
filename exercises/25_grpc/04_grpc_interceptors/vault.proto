@@ -1,0 +1,14 @@
+syntax = "proto3";
+package vault;
+
+service Vault {
+  rpc WhoAmI(Empty) returns (User);
+  // Only for admins.
+  rpc DeleteAll(Empty) returns (Empty);
+}
+
+message Empty {}
+
+message User {
+  string name = 1;
+}

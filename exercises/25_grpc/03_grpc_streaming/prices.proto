@@ -1,0 +1,24 @@
+syntax = "proto3";
+package prices;
+
+service Prices {
+  // The client asks once, the server keeps sending.
+  rpc Watch(WatchRequest) returns (stream Price);
+  // The client keeps sending, the server answers once at the end.
+  rpc Upload(stream Price) returns (Summary);
+}
+
+message WatchRequest {
+  string symbol = 1;
+}
+
+message Price {
+  string symbol = 1;
+  uint64 cents = 2;
+}
+
+message Summary {
+  uint32 count = 1;
+  uint64 lowest = 2;
+  uint64 highest = 3;
+}

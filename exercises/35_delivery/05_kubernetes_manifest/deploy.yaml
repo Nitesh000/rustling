@@ -1,0 +1,73 @@
+# kubernetes_manifest: The update nobody notices
+#
+# Kubernetes runs containers on many machines. You describe what you want, and
+# it keeps it that way. A `Deployment` says "keep n copies (pods) of this image
+# running". A `Service` gives them one address and finds them by their labels.
+#
+# Probes are questions that Kubernetes asks each pod again and again:
+#
+#   readinessProbe  "Can you take requests now?"  no: gets no requests for a while
+#   livenessProbe   "Are you stuck for good?"     no: gets killed and restarted
+#
+# A classic disaster: the liveness probe looks at the database. The database is
+# slow for a minute, and Kubernetes kills all copies of a healthy program.
+#
+# Our program `shop` listens on port 8080. GET /livez answers if the program
+# runs at all. GET /readyz also checks the database. After SIGTERM it needs up
+# to 45 seconds to finish its open requests.
+#
+# YOUR TASK: customers see errors during every update, and sometimes there is no
+# page at all. Repair this file:
+#   1. At least 2 replicas, and during an update never fewer than wanted
+#      (strategy.rollingUpdate.maxUnavailable: 0).
+#   2. The Service must find the pods, and use the port the program listens on.
+#   3. Both probes, each with the right path.
+#   4. Enough time to stop: terminationGracePeriodSeconds.
+#   5. resources: `requests` for cpu and memory, so that Kubernetes finds a
+#      machine with room, and `limits` for memory, so that a leak hurts only us.
+#   6. An image with a version.
+#   7. The password from the Secret `shop-db`, key `password`, with
+#      `valueFrom: {secretKeyRef: {...}}`. This file is in Git.
+#   8. securityContext of the container: runAsNonRoot: true,
+#      allowPrivilegeEscalation: false, readOnlyRootFilesystem: true.
+#
+# Check it:  cargo run -- check kubernetes_manifest
+# Stuck?     cargo run -- hint kubernetes_manifest
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shop
+  template:
+    metadata:
+      labels:
+        app: shop
+    spec:
+      containers:
+        - name: shop
+          image: registry.example.com/shop:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DATABASE_PASSWORD
+              value: hunter2
+          livenessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop
+spec:
+  selector:
+    app: shop-web
+  ports:
+    - port: 80
+      targetPort: 80

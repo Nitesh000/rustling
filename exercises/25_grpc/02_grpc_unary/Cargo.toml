@@ -1,0 +1,23 @@
+[package]
+name = "grpc_unary"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[lib]
+path = "grpc_unary.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+prost.workspace = true
+tonic.workspace = true
+tonic-prost.workspace = true
+tokio.workspace = true
+
+[build-dependencies]
+protox.workspace = true
+tonic-prost-build.workspace = true

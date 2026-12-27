@@ -1,0 +1,122 @@
+id = "35_delivery"
+title = "Delivery"
+part = "Industry expert"
+summary = 'The way from your computer to production: lints, versions, containers, CI, Kubernetes, build profiles and traces. No Docker and no cluster needed: the tests read the files you write.'
+
+[[exercise]]
+id = "lint_policy"
+dir = "01_lint_policy"
+title = "A reviewer that never gets tired"
+kind = "refactor"
+mode = "test"
+clippy = true
+level = 3
+edit = ["lint_policy.rs"]
+concepts = ["Clippy", "#[expect]", "lint levels"]
+docs = ["https://doc.rust-lang.org/clippy/", "https://doc.rust-lang.org/reference/attributes/diagnostics.html#the-expect-attribute"]
+hints = [
+  'Repair the two bugs first: `parse_port` and `first_word`. Both have an `unwrap` where the input can be bad.',
+  '`text.trim().parse().ok()` gives an `Option<u16>` directly, and refuses numbers that are too big.',
+  'Clippy prints a "help" line with the better code for nearly everything else. `&Vec<u32>` becomes `&[u32]`.',
+  '`#[expect(clippy::too_many_arguments, reason = "...")]` goes above `label`. The `fragile == true` in it still needs a repair.',
+]
+
+[[exercise]]
+id = "semver_rules"
+dir = "02_semver_rules"
+title = "What a version number promises"
+kind = "predict"
+mode = "test"
+level = 3
+edit = ["semver_rules.rs"]
+concepts = ["semantic versioning", "breaking changes", "version requirements"]
+docs = ["https://doc.rust-lang.org/cargo/reference/semver.html", "https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html"]
+hints = [
+  'For each change, write a line of code of a user that worked before. A `match` over all variants, a struct made with `{ }`, an `impl` of the trait, a thread.',
+  'An `Rc` is neither `Send` nor `Sync`, and this spreads to every struct that has one, even in a private field.',
+  '''A requirement never accepts older versions, and test versions (beta) only if the requirement names one. The first number that isn't 0 must stay the same.''',
+]
+
+[[exercise]]
+id = "dockerfile"
+dir = "03_dockerfile"
+title = "From 2 GB to 100 MB"
+kind = "refactor"
+mode = "test"
+level = 4
+edit = ["Dockerfile"]
+concepts = ["containers", "multi-stage builds", "layer cache"]
+docs = ["https://docs.docker.com/build/building/multi-stage/", "https://docs.docker.com/build/building/best-practices/"]
+hints = [
+  'Begin with the two `FROM` lines from the task. The first one gets a name: `AS builder`.',
+  'In the builder: `COPY Cargo.toml Cargo.lock ./`, then one `RUN` that makes `src/main.rs` with `fn main() {}`, builds, and removes `src` again. Then `COPY src ./src` and build once more.',
+  'After the second COPY, `touch src/main.rs` before the build. Otherwise Cargo may think that nothing has changed.',
+  'The last stage has only `COPY --from=builder /app/target/release/shop /usr/local/bin/shop`, `USER 10001`, `EXPOSE 8080` and `ENTRYPOINT ["/usr/local/bin/shop"]`.',
+]
+
+[[exercise]]
+id = "ci_pipeline"
+dir = "04_ci_pipeline"
+title = "Nobody merges a broken build"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["ci.yml"]
+concepts = ["CI", "GitHub Actions", "build matrix"]
+docs = ["https://doc.rust-lang.org/cargo/guide/continuous-integration.html", "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"]
+hints = [
+  'In YAML, the indentation is the structure. `pull_request:` stands next to `push:`, and `permissions:` next to `on:` and `jobs:`.',
+  'Make two jobs. `lint` runs fmt and Clippy on one system, `test` has the matrix. Each needs its own `actions/checkout` step and `timeout-minutes`.',
+  'Options for Cargo come before the `--`, options for the compiler after it: `cargo clippy --all-targets --locked -- -D warnings`.',
+  'Remove `|| true` and `continue-on-error`. Both turn a failure into a green check.',
+]
+
+[[exercise]]
+id = "kubernetes_manifest"
+dir = "05_kubernetes_manifest"
+title = "The update nobody notices"
+kind = "fix"
+mode = "test"
+level = 4
+edit = ["deploy.yaml"]
+concepts = ["Kubernetes", "probes", "rolling updates"]
+docs = ["https://kubernetes.io/docs/concepts/workloads/controllers/deployment/", "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/"]
+hints = [
+  'Compare the labels in `template.metadata.labels` with the `selector` of the Service, letter by letter, and `targetPort` with `containerPort`.',
+  '`strategy` and `replicas` belong to the first `spec`. `terminationGracePeriodSeconds` belongs to the inner `spec`, next to `containers`. Everything else belongs to the container.',
+  'The probes: `/readyz` for `readinessProbe`, `/livez` for `livenessProbe`.',
+  'Resources look like this: `requests: {cpu: 250m, memory: 128Mi}` and `limits: {memory: 256Mi}`. 250m is a quarter of a CPU.',
+]
+
+[[exercise]]
+id = "release_profile"
+dir = "06_release_profile"
+title = "One program, three ways to build it"
+kind = "optimize"
+mode = "test"
+level = 3
+edit = ["profile.toml"]
+concepts = ["Cargo profiles", "LTO", "panic strategy"]
+docs = ["https://doc.rust-lang.org/cargo/reference/profiles.html", "https://nnethercote.github.io/perf-book/build-configuration.html"]
+hints = [
+  'The three lines that are there now belong to `small`. Think for each of them why `release` must not have it.',
+  'A new profile is a table `[profile.profiling]` with `inherits = "release"`. It only needs the settings that differ.',
+  '`small` also inherits the debug info of `release`, so switch it off there.',
+]
+
+[[exercise]]
+id = "opentelemetry_traces"
+dir = "07_opentelemetry_traces"
+title = "Project: follow one order through the company"
+kind = "project"
+mode = "test"
+level = 5
+edit = ["opentelemetry_traces.rs"]
+concepts = ["OpenTelemetry", "context propagation", "distributed tracing"]
+docs = ["https://docs.rs/tracing-opentelemetry/latest/tracing_opentelemetry/", "https://www.w3.org/TR/trace-context/"]
+hints = [
+  '`info_span!("place_order", otel.name = "POST /orders", otel.kind = "server", order.id = order.id)` makes the first span. It becomes active in `span.in_scope(|| ...)`, and spans that are made inside are its children.',
+  'Before `in_scope`: `let _ = span.set_parent(TraceContextPropagator::new().extract(headers));`. The traits are `opentelemetry::propagation::TextMapPropagator` and `tracing_opentelemetry::OpenTelemetrySpanExt`.',
+  'Inside `charge_card`: `propagator.inject_context(&Span::current().context(), &mut headers)` fills a new `Headers` for the payment.',
+  '''For the status, declare `otel.status_code = tracing::field::Empty` in the macro, and later `span.record("otel.status_code", "ERROR")`. A field that wasn't declared is ignored by `record`.''',
+]

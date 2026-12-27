@@ -1,0 +1,19 @@
+[package]
+name = "jwt_tokens"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "jwt_tokens.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+jsonwebtoken.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

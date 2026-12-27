@@ -1,0 +1,26 @@
+syntax = "proto3";
+package bank;
+
+service Bank {
+  rpc GetBalance(BalanceRequest) returns (BalanceReply);
+  rpc Transfer(TransferRequest) returns (TransferReply);
+}
+
+message BalanceRequest {
+  string account = 1;
+}
+
+message BalanceReply {
+  uint64 cents = 1;
+}
+
+message TransferRequest {
+  string from = 1;
+  string to = 2;
+  uint64 cents = 3;
+}
+
+message TransferReply {
+  // What is left on the account `from`.
+  uint64 cents_left = 1;
+}
