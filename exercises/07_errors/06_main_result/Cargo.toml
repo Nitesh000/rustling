@@ -1,0 +1,13 @@
+[package]
+name = "main_result"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "main_result"
+path = "main_result.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

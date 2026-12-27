@@ -1,0 +1,135 @@
+id = "05_structs_enums"
+title = "Structs & enums"
+part = "Foundations"
+summary = '''Build your own types. Structs keep values together, enums say "one of these", and `match` makes sure that you forget no case.'''
+
+[[exercise]]
+id = "structs"
+dir = "01_structs"
+title = "A parcel with a name on it"
+kind = "complete"
+mode = "test"
+level = 1
+edit = ["structs.rs"]
+concepts = ["struct", "field init shorthand", "struct update syntax"]
+docs = ["https://doc.rust-lang.org/book/ch05-01-defining-structs.html"]
+hints = [
+  '`new_parcel` ends with `Parcel { ... }` and no semicolon. `recipient` is a `&str`, but the field is a `String`: use `to_string()`.',
+  '`upgrade` can be one line: a `Parcel` with `express: true`, and `..parcel` for the rest.',
+  'In `copy_for`, `parcel` is a reference. `*parcel` is the parcel behind it, so the rest is `..*parcel`.',
+]
+
+[[exercise]]
+id = "methods"
+dir = "02_methods"
+title = "Who holds the thermostat?"
+kind = "fix"
+mode = "test"
+level = 1
+edit = ["methods.rs"]
+concepts = ["impl", "&self", "&mut self", "self"]
+docs = ["https://doc.rust-lang.org/book/ch05-03-method-syntax.html"]
+hints = [
+  '''The error points into tests.rs, but look for the `note:` below it. It names the method that "takes ownership of the receiver `self`".''',
+  'Go through the methods one by one and ask: does it look, does it change something, or does it use the value up?',
+  '`target` and `should_heat` only look: `&self`. `warmer` changes a field: `&mut self`. `into_room` is fine.',
+]
+
+[[exercise]]
+id = "tuple_structs"
+dir = "03_tuple_structs"
+title = "Two numbers that look the same"
+kind = "debug"
+mode = "test"
+level = 2
+edit = ["tuple_structs.rs"]
+concepts = ["tuple structs", "newtype"]
+docs = ["https://doc.rust-lang.org/book/ch05-01-defining-structs.html", "https://doc.rust-lang.org/rust-by-example/generics/new_types.html"]
+hints = [
+  'Start with the signatures: `customer: CustomerId`, `order: OrderId`, `orders: &[OrderId]`. Then read the next errors.',
+  '''A `CustomerId` can't be printed with `{}`. The number inside is `customer.0`, and it has to stand after the text: `format!("#{}", customer.0)`.''',
+  'The compiler now complains about a call. Compare the order of the arguments with the order of the parameters.',
+]
+
+[[exercise]]
+id = "enums"
+dir = "04_enums"
+title = "A new way to pay"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["enums.rs"]
+concepts = ["enum", "match", "exhaustiveness"]
+docs = ["https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html", "https://doc.rust-lang.org/book/ch06-02-match.html"]
+hints = [
+  'Add the variant first and check again. The compiler lists the `match` expressions that miss it.',
+  'It lists two, but there are three functions. Why does it say nothing about `still_open`?',
+  'In `still_open`, name every variant in place of `_`. For the voucher, `worth` is a reference: write `*worth` to calculate with it.',
+  'A voucher can be worth more than the amount, and a `u64` has no negative numbers. So it covers the smaller of the two: `amount.min(*worth)`.',
+]
+
+[[exercise]]
+id = "options"
+dir = "05_options"
+title = "Maybe a seat"
+kind = "complete"
+mode = "test"
+level = 1
+edit = ["options.rs"]
+concepts = ["Option", "None", "and_then"]
+docs = ["https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html", "https://doc.rust-lang.org/std/option/"]
+hints = [
+  '`for (i, &is_taken) in taken.iter().enumerate()` gives you each index with its value. `return Some(i)` ends the search.',
+  'In `seat_label`, `match first_free(taken)` with one arm for `Some(i)` and one for `None`.',
+  '`middle_initial` can be a `match`: `Some(name)` gives `name.chars().next()`, and `None` gives `None`. The method `and_then` does the same in one line.',
+]
+
+[[exercise]]
+id = "patterns"
+dir = "06_patterns"
+title = "Commands for a robot"
+kind = "debug"
+mode = "test"
+level = 2
+edit = ["patterns.rs"]
+concepts = ["patterns", "slice patterns", "match guards", "@ bindings"]
+docs = ["https://doc.rust-lang.org/book/ch19-03-pattern-syntax.html"]
+hints = [
+  'The compiler warns about an unused variable `owner` and an arm that is never reached. Why does `owner => true` fit every user?',
+  '`can_stop` needs a comparison: a guard such as `u if u == owner => true`, or no `match` at all.',
+  '''In `parse`, take a failing test and go through the arms from the top. Which one takes the words first? Remember that `..` also stands for "nothing".''',
+  '`word @ ("move" | "run")` accepts only these two and keeps the one it found.',
+]
+
+[[exercise]]
+id = "let_else"
+dir = "07_let_else"
+title = "When only one case matters"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["let_else.rs"]
+concepts = ["if let", "let else", "matches!", "let chains"]
+docs = ["https://doc.rust-lang.org/book/ch06-03-if-let.html", "https://doc.rust-lang.org/std/macro.matches.html"]
+hints = [
+  '`is_passable` is one line: `matches!(door, ...)` with two variants and a `|` between them.',
+  '`unlock`: `if let Door::Locked { pin } = door && pin == entered { ... }`, and after it the door as it was.',
+  '''`parse_door` starts with `let Some((name, pin)) = line.split_once('=') else { return None; };`. The number follows the same form with `Ok(pin)`.''',
+]
+
+[[exercise]]
+id = "vending_machine"
+dir = "08_vending_machine"
+title = "Vending machine"
+kind = "project"
+mode = "test"
+level = 2
+edit = ["vending_machine.rs"]
+concepts = ["state in a struct", "enum results", "Option"]
+docs = ["https://doc.rust-lang.org/book/ch06-00-enums.html", "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.get_mut"]
+hints = [
+  'Start with `cents` and `insert`, and look at the tests that pass. Then `cancel`, then `press`.',
+  'In `press`, do all checks before you change anything: does the slot exist, is something left, is there enough money?',
+  '`let Some(slot) = self.slots.get_mut(slot) else { return Outcome::NoSuchSlot; };` and then `if` with `return` for the other two checks.',
+  'For the change, calculate `self.credit - slot.price` before you set the credit to 0. `slot.product.clone()` gives the customer the name while the slot keeps it.',
+]

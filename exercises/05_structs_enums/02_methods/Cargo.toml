@@ -1,0 +1,12 @@
+[package]
+name = "methods"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "methods.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

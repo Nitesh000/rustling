@@ -1,0 +1,12 @@
+[package]
+name = "vending_machine"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "vending_machine.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

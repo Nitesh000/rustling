@@ -1,0 +1,12 @@
+[package]
+name = "enums"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "enums.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

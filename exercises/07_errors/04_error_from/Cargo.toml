@@ -1,0 +1,12 @@
+[package]
+name = "error_from"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "error_from.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

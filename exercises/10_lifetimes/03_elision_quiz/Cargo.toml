@@ -1,0 +1,12 @@
+[package]
+name = "elision_quiz"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "elision_quiz.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

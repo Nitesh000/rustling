@@ -1,0 +1,102 @@
+id = "10_lifetimes"
+title = "Lifetimes"
+part = "Core Rust"
+summary = '''How the compiler knows that a reference never outlives the value it points to, and how you tell it when it can't work that out alone.'''
+
+[[exercise]]
+id = "longest"
+dir = "01_longest"
+title = "Where does this reference come from?"
+kind = "fix"
+mode = "test"
+level = 2
+edit = ["longest.rs"]
+concepts = ["lifetime parameters", "borrowed results"]
+docs = ["https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html", "https://doc.rust-lang.org/rust-by-example/scope/lifetime/fn.html"]
+hints = [
+  '''Ask for each function: which of the inputs can the result be a part of? Exactly those get `'a`, together with the result.''',
+  '''`longest` can return both: `fn longest<'a>(a: &'a str, b: &'a str) -> &'a str`. `find_line` never returns a part of `prefix`.''',
+  '''If tests.rs says "borrowed value does not live long enough", one of your lifetimes promises too much. Which value does the message name?''',
+  '''In `shortest_word`, the words are borrowed for longer than the list that holds them: `words: &[&'a str]`, without a name for the outer `&`.''',
+]
+
+[[exercise]]
+id = "struct_lifetimes"
+dir = "02_struct_lifetimes"
+title = "A struct that borrows"
+kind = "fix"
+mode = "test"
+level = 2
+edit = ["struct_lifetimes.rs"]
+concepts = ["structs with references", "impl<'a>", "lifetimes in methods"]
+docs = ["https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html#in-struct-definitions", "https://doc.rust-lang.org/rust-by-example/scope/lifetime/struct.html"]
+hints = [
+  '''Start with the struct: `pub struct Match<'a>` and `text: &'a str`. The impl block becomes `impl<'a> Match<'a>`.''',
+  '''`find` has two references going in. The Match keeps only one of them: `find(text: &'a str, word: &str) -> Option<Match<'a>>`.''',
+  '''If tests.rs says "cannot return value referencing local variable `found`", look at the results of `before` and `after`. Do they borrow from the Match or from the text?''',
+]
+
+[[exercise]]
+id = "elision_quiz"
+dir = "03_elision_quiz"
+title = "What Rust fills in for you"
+kind = "predict"
+mode = "test"
+level = 2
+edit = ["elision_quiz.rs"]
+concepts = ["lifetime elision", "&self"]
+docs = ["https://doc.rust-lang.org/reference/lifetime-elision.html", "https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html#lifetime-elision"]
+hints = [
+  'Cover the body of the function with your hand. Apply the three rules to the signature only.',
+  'Questions 5 to 7 are about rule 3. It is always applied when there is `&self`, even if it gives a connection that the author did not want.',
+  'For question 7: `all` returns something that is borrowed from `reader`. Where does `reader` end?',
+]
+
+[[exercise]]
+id = "static_bound"
+dir = "04_static_bound"
+title = "'static doesn't mean forever"
+kind = "fix"
+mode = "test"
+level = 3
+edit = ["static_bound.rs"]
+concepts = ["'static", "trait objects", "owned data"]
+docs = ["https://doc.rust-lang.org/rust-by-example/scope/lifetime/static_lifetime.html", "https://doc.rust-lang.org/reference/lifetime-elision.html"]
+hints = [
+  'The compiler says that `settings` escapes. Which rule takes a piece of `settings` with it into the moderator?',
+  '`BannedWord` borrows its word. What would the type of the field be if it owned the word?',
+  '''Change the field to `word: String`, remove the lifetimes from the struct and its impl, and create it with `word: word.to_string()`.''',
+]
+
+[[exercise]]
+id = "split_borrows"
+dir = "05_split_borrows"
+title = "Two parts at the same time"
+kind = "fix"
+mode = "test"
+level = 3
+edit = ["split_borrows.rs"]
+concepts = ["disjoint borrows", "get_disjoint_mut", "borrow checker"]
+docs = ["https://doc.rust-lang.org/nomicon/borrow-splitting.html", "https://doc.rust-lang.org/std/primitive.slice.html#method.get_disjoint_mut"]
+hints = [
+  '`poison`: the loop holds `self.players`, and `self.write_log(...)` wants all of `self`. Which fields does `write_log` really use?',
+  'Turn `write_log` into a function outside of the impl block: `fn write_log(log: &mut Vec<String>, round: u32, text: &str)`. Call it with `&mut self.log` and `self.round`.',
+  '`give_health`: `let Ok([giver, taker]) = self.players.get_disjoint_mut([from, to]) else { return false; };`.',
+]
+
+[[exercise]]
+id = "zero_copy_parser"
+dir = "06_zero_copy_parser"
+title = "Reading HTTP without copying"
+kind = "project"
+mode = "test"
+level = 3
+edit = ["zero_copy_parser.rs"]
+concepts = ["zero-copy parsing", "Cursor", "structs with references"]
+docs = ["https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html", "https://doc.rust-lang.org/std/primitive.str.html#method.split_once"]
+hints = [
+  '''`until` must return `Option<&'a str>`. With `Option<&str>`, a piece keeps the cursor borrowed, and nobody can cut off the next one.''',
+  '`self.rest.split_once(separator)?` gives you the piece and the new rest. Store the rest before you return the piece.',
+  '`parse`: take the first line with `cursor.until("\r\n").ok_or(ParseError::Incomplete)?`. Then a loop takes one header line at a time until a line is empty. What is left in the cursor is the body.',
+  'Small helpers make the errors easy: a function that reads one line and returns `Option<(&str, &str)>`, and `.ok_or(ParseError::BadHeader(number))?` where you call it.',
+]

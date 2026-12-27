@@ -1,0 +1,12 @@
+[package]
+name = "question_mark"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "question_mark.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

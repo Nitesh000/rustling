@@ -1,0 +1,12 @@
+[package]
+name = "entry_api"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "entry_api.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

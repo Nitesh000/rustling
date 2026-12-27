@@ -1,0 +1,12 @@
+[package]
+name = "zero_copy_parser"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "zero_copy_parser.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

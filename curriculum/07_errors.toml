@@ -1,0 +1,121 @@
+id = "07_errors"
+title = "Errors"
+part = "Core Rust"
+summary = '''What to do when something goes wrong: when to panic, when to return a `Result`, and how to design errors that help the person who reads them.'''
+
+[[exercise]]
+id = "panic_or_result"
+dir = "01_panic_or_result"
+title = "Whose fault is it?"
+kind = "fix"
+mode = "test"
+level = 2
+edit = ["panic_or_result.rs"]
+concepts = ["panic!", "Result", "assert!"]
+docs = ["https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html"]
+hints = [
+  'Search for `unwrap` and `expect`. Each one turns bad input into a crash.',
+  '`parse_age`: `match input.trim().parse()` with an arm `Ok(age) if age <= 150` and an arm `_` for everything else. `{input:?}` prints a text with its quotes.',
+  '`parse_size`: three things can be wrong, and all of them give the same error. `let ... else` with `return Err(...)` works well here.',
+  '`page_count`: `assert!(per_page > 0, "per_page must be at least 1")` panics if the condition is false.',
+]
+
+[[exercise]]
+id = "question_mark"
+dir = "02_question_mark"
+title = "Pass it on"
+kind = "fix"
+mode = "test"
+level = 2
+edit = ["question_mark.rs"]
+concepts = ["the ? operator", "ok_or", "map_err"]
+docs = ["https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html", "https://doc.rust-lang.org/std/option/enum.Option.html#method.ok_or"]
+hints = [
+  '`sum_lines` uses `?` but returns a plain `u32`, so an error has no way out. Its new return type is `Result<u32, ParseIntError>`, and the last line becomes `Ok(sum)`.',
+  '`ending`: `rsplit_once` returns an `Option`, and so does the function. `?` fits exactly where `unwrap()` is.',
+  '`minutes`: `split_once(...).ok_or("no colon")?`, and for the numbers `.parse().map_err(|_| "bad hours")?`.',
+]
+
+[[exercise]]
+id = "custom_errors"
+dir = "03_custom_errors"
+title = "Errors with a name"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["custom_errors.rs"]
+concepts = ["error enums", "Display", "std::error::Error"]
+docs = ["https://doc.rust-lang.org/std/error/trait.Error.html", "https://doc.rust-lang.org/rust-by-example/error/multiple_error_types/define_error_type.html"]
+hints = [
+  'Copy the example from the top of the file and put in `WithdrawError`. You also need `use std::fmt;`.',
+  'In `match self`, a pattern such as `WithdrawError::OverLimit { limit }` gives you the number for the message.',
+  '`withdraw`: three times `if ... { return Err(...); }` in the order of the variants, and only then change `self.balance`.',
+]
+
+[[exercise]]
+id = "error_from"
+dir = "04_error_from"
+title = "One error type for all steps"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["error_from.rs"]
+concepts = ["From", "source", "the ? operator"]
+docs = ["https://doc.rust-lang.org/std/convert/trait.From.html", "https://doc.rust-lang.org/std/error/trait.Error.html#method.source"]
+hints = [
+  'The two `From` impls have the form of the example at the top. Each one wraps the error in its variant.',
+  '''`source`: `match self`, and `SensorError::Encoding(e) => Some(e)`. A variant that has no other error inside gives `None`.''',
+  '`read_sensor`: `let text = std::str::from_utf8(bytes)?;` and `let degrees: f64 = text.trim().parse()?;`, then check the range.',
+  'If only the NaN test fails: check whether the number is inside the range, `(-90.0..=60.0).contains(&degrees)`, and not whether it is outside.',
+]
+
+[[exercise]]
+id = "boxed_errors"
+dir = "05_boxed_errors"
+title = "The lost timeout"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["boxed_errors.rs"]
+concepts = ["Box<dyn Error>", "downcast_ref", "error chains"]
+docs = ["https://doc.rust-lang.org/std/error/trait.Error.html", "https://doc.rust-lang.org/rust-by-example/error/multiple_error_types/boxing_errors.html"]
+hints = [
+  'There are three weak points on the way from `fetch` to `is_timeout`. Follow the TimeoutError and ask at each step: is it still there, and can the next one reach it?',
+  '`download` keeps only the text of the error. `cause` can hold the error itself.',
+  '`impl Error for DownloadError {}` uses the default `source`, which returns None. Write one that returns `Some(self.cause.as_ref())`.',
+  '`is_timeout` looks only at the outermost error. Start with `let mut current = Some(error);` and go on with `while let Some(e) = current { ...; current = e.source(); }`.',
+]
+
+[[exercise]]
+id = "main_result"
+dir = "06_main_result"
+title = "The last stop for errors"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["main_result.rs"]
+concepts = ["ExitCode", "eprintln!", "stderr"]
+docs = ["https://doc.rust-lang.org/std/process/struct.ExitCode.html", "https://doc.rust-lang.org/book/ch12-06-writing-to-stderr-instead-of-stdout.html"]
+hints = [
+  'Start with the case without arguments: `if args.is_empty()`, print with `eprintln!`, and `return ExitCode::from(2);`.',
+  'Then `match sum(&args)`. Each arm prints something and ends with an exit code.',
+  '`{e}` prints the message of an error, `{e:?}` its Debug form. The codes are `ExitCode::SUCCESS` and `ExitCode::FAILURE`.',
+]
+
+[[exercise]]
+id = "error_design"
+dir = "07_error_design"
+title = "A settings file with good errors"
+kind = "project"
+mode = "test"
+level = 3
+edit = ["error_design.rs"]
+concepts = ["error design", "collecting errors", "Display"]
+docs = ["https://doc.rust-lang.org/std/error/trait.Error.html", "https://doc.rust-lang.org/std/primitive.str.html#method.split_once"]
+hints = [
+  'Write a helper that handles one line and returns `Result<_, ProblemKind>`. Inside it you can use `?`. `parse` calls it for each line and collects the errors in a `Vec`.',
+  '`text.lines().enumerate()` counts from 0, and people count from 1. Number the lines before you skip comments and empty lines.',
+  'For duplicates, keep a `HashMap` from the key to the line where you saw it first. Store the key before you check its value.',
+  '''A bad port: `value.parse().map_err(|source| ProblemKind::BadPort { value: value.to_string(), source })?`.''',
+  '''For the messages, give `ProblemKind` its own `Display` with a `match`. `Problem` writes `line 3: ` if there is a line, and then `{}` with `self.kind`.''',
+]

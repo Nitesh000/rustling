@@ -1,0 +1,12 @@
+[package]
+name = "panic_or_result"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "panic_or_result.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

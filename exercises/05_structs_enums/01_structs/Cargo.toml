@@ -1,0 +1,12 @@
+[package]
+name = "structs"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "structs.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

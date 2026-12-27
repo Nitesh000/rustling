@@ -1,0 +1,12 @@
+[package]
+name = "static_bound"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "static_bound.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

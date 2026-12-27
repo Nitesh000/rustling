@@ -1,0 +1,12 @@
+[package]
+name = "boxed_errors"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "boxed_errors.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

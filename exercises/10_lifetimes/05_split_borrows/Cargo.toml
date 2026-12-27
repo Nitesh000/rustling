@@ -1,0 +1,12 @@
+[package]
+name = "split_borrows"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "split_borrows.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
