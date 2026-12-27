@@ -25,7 +25,7 @@ fn ask(program: &str, args: &[&str]) -> Option<String> {
     out.status.success().then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
 }
 
-/// `rustc 1.94.1 (abc 2026-01-01)` is (1, 94).
+/// `rustc 1.95.1 (abc 2026-01-01)` is (1, 94).
 fn version(text: &str) -> Option<(u32, u32)> {
     let mut parts = text.split_whitespace().nth(1)?.split('.');
     Some((parts.next()?.parse().ok()?, parts.next()?.parse().ok()?))
@@ -197,7 +197,7 @@ pub fn run(c: &Course, width: usize) -> Result<bool> {
 mod tests {
     #[test]
     fn reads_versions() {
-        assert_eq!(super::version("rustc 1.94.0 (x 2026-01-01)"), Some((1, 94)));
+        assert_eq!(super::version("rustc 1.95.0 (x 2026-01-01)"), Some((1, 94)));
         assert_eq!(super::version("rustc 1.96.0-nightly"), Some((1, 96)));
         assert_eq!(super::version("nonsense"), None);
     }

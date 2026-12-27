@@ -85,7 +85,7 @@ const FAQ: [(&str, &str); 9] = [
     ),
     (
         "What do I have to install?",
-        "Rust 1.94 or newer with its linker, and Git. There is no Docker, database server or protoc to set up: databases run in memory, and servers run inside the tests.",
+        "Rust 1.95 or newer with its linker, and Git. There is no Docker, database server or protoc to set up: databases run in memory, and servers run inside the tests.",
     ),
     (
         "What if I get stuck?",

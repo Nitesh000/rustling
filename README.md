@@ -14,7 +14,7 @@
 [**Website**](https://nitesh000.github.io/rustling/) · [**Get started**](#get-started) · [**The course**](#the-course) · [**Questions**](#questions) · [**Contributing**](CONTRIBUTING.md)
 
 [![CI](https://github.com/Nitesh000/rustling/actions/workflows/ci.yml/badge.svg)](https://github.com/Nitesh000/rustling/actions/workflows/ci.yml)
-[![Rust 1.94+](https://img.shields.io/badge/rust-1.94%2B-c2361a?logo=rust&logoColor=white)](https://www.rust-lang.org/tools/install)
+[![Rust 1.95+](https://img.shields.io/badge/rust-1.95%2B-c2361a?logo=rust&logoColor=white)](https://www.rust-lang.org/tools/install)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-12283d)](LICENSE)
 
 </div>
@@ -25,7 +25,7 @@ Rustling is a set of Rust programs that are broken, unfinished or slow. You repa
 
 ## Get started
 
-You need [Rust](https://www.rust-lang.org/tools/install) 1.94 or newer, including the linker its installer asks for, and Git. There is no Docker, database or protoc to set up.
+You need [Rust](https://www.rust-lang.org/tools/install) 1.95 or newer, including the linker its installer asks for, and Git. There is no Docker, database or protoc to set up.
 
 ```sh
 git clone https://github.com/Nitesh000/rustling

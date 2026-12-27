@@ -2,7 +2,7 @@
 name = "rustling"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.94"
+rust-version = "1.95"
 description = "Learn Rust by fixing small programs, in your own editor"
 license = "MIT"
 repository = "https://github.com/Nitesh000/rustling"
