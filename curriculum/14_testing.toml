@@ -18,3 +18,146 @@ hints = [
   'One test in the middle of a range finds little. Bugs live at the edges: what are the edges of `ticket_price`?',
   'Test the last age that pays less and the first that pays more: 11 and 12, 64 and 65.',
 ]
+
+[[exercise]]
+id = "test_modules"
+dir = "02_test_modules"
+title = "Tests next to the code"
+kind = "write tests"
+mode = "mutate"
+level = 2
+edit = ["tests.rs"]
+target = "test_modules.rs"
+concepts = ["#[cfg(test)]", "private functions", "#[should_panic]", "Result in tests"]
+docs = ["https://doc.rust-lang.org/book/ch11-03-test-organization.html", "https://doc.rust-lang.org/book/ch11-01-writing-tests.html"]
+hints = [
+  'Take each function and look for its borders. For `parse_seat` these are A and M, 1 and 20, and the values just outside.',
+  'Rows are numbered one after the other. What do A20 and B1 have in common, and what should `are_neighbours` say about them?',
+  '`rows_needed(10, 0)` panics in every version, but not always with the promised message. `#[should_panic(expected = "...")]` checks the text.',
+  'One test each: a small letter, A1 and M20, A0 and A21, `position` of A1 and B1, neighbours across two rows, 11 people in rows of 5, and a width of 0.',
+]
+
+[[exercise]]
+id = "integration_tests"
+dir = "03_integration_tests"
+title = "Tests from the outside"
+kind = "write tests"
+mode = "mutate"
+level = 2
+edit = ["tests/stock.rs", "tests/common/mod.rs"]
+target = "integration_tests.rs"
+concepts = ["tests folder", "tests/common/mod.rs", "temporary folders"]
+docs = ["https://doc.rust-lang.org/book/ch11-03-test-organization.html#integration-tests", "https://docs.rs/tempfile/latest/tempfile/"]
+hints = [
+  '`Shop::open` only has to call `Stock::open` with the path and unwrap the result.',
+  'Change something with one `Stock`, then call `shop.open()` again and ask the new one. That is what a user sees after a restart.',
+  'Try: adding twice, two different products, taking the very last piece, taking too many, and a product with an `=` in its name.',
+]
+
+[[exercise]]
+id = "doc_tests"
+dir = "04_doc_tests"
+title = "Examples that can't go out of date"
+kind = "fix"
+mode = "test"
+level = 2
+edit = ["doc_tests.rs"]
+doctest = true
+concepts = ["documentation tests", "hidden lines", "should_panic"]
+docs = ["https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html", "https://doc.rust-lang.org/book/ch14-02-publishing-to-crates-io.html"]
+hints = [
+  'The explanation at the top of the file contains a working example with `?`. What does its last line do?',
+  'The error type in the hidden line has to be the one that `parse_reading` returns: `std::num::ParseFloatError`.',
+  '`average` takes a slice now, `&[f64]`, and the example still passes a `Vec`.',
+  'The words go directly after the three backticks: ```` ```should_panic ````.',
+]
+
+[[exercise]]
+id = "catch_bugs2"
+dir = "05_catch_bugs2"
+title = "Read the promise, test the promise"
+kind = "write tests"
+mode = "mutate"
+level = 3
+edit = ["tests.rs"]
+target = "catch_bugs2.rs"
+concepts = ["edge cases", "invalid input", "overflow"]
+docs = ["https://doc.rust-lang.org/book/ch11-01-writing-tests.html"]
+hints = [
+  'The description has a list with four points. Each point needs at least one input that follows the rule and one that breaks it.',
+  'Order and repetition are two different things: try the same unit twice, and a small unit before a big one.',
+  'Things that people forget: "" and "   ", "0s", "90", "h", "1h 30m".',
+  'For large spans use `u64::MAX`: `parse_span(&format!("{}m", u64::MAX))` must be `None`.',
+]
+
+[[exercise]]
+id = "table_tests"
+dir = "06_table_tests"
+title = "One test, many cases"
+kind = "write tests"
+mode = "mutate"
+level = 2
+edit = ["tests.rs"]
+target = "table_tests.rs"
+concepts = ["rstest", "parameterized tests", "boundary values"]
+docs = ["https://docs.rs/rstest/latest/rstest/attr.rstest.html"]
+hints = [
+  'Every price in the table is valid for a range of weights. Test the first and the last weight of each range.',
+  'Parcels that we refuse deserve a table of their own, with `None` as the expected result. Which three weights are too much or too little?',
+  'Express is always 800 more than normal. A test with `#[values(1, 1000, 5000)] grams: u32` and `#[values(Home, Europe)] zone: Zone` checks that for six combinations.',
+  '`World` has rules of its own: no express, nothing above 2000 g, and like everywhere no parcel of 0 g.',
+]
+
+[[exercise]]
+id = "property_tests"
+dir = "07_property_tests"
+title = "Let the computer invent the examples"
+kind = "write tests"
+mode = "mutate"
+level = 3
+edit = ["tests.rs"]
+target = "property_tests.rs"
+concepts = ["proptest", "round trips", "test oracles"]
+docs = ["https://docs.rs/proptest/latest/proptest/", "https://proptest-rs.github.io/proptest/intro.html"]
+hints = [
+  'The round trip: for any list of fields, `split_fields(&join_fields(&fields))` gives the same fields back. Start with one field or more, as the description says.',
+  'Which characters does `escape` treat in a special way? Build the text only from those and one or two letters: `vec(r"[,\\\nn]{0,6}", 1..20)`.',
+  'One of the bugs survives every round trip. The description of `join_fields` makes a second promise about its result.',
+  'For `merge_sorted`: put both lists into one `Vec`, sort it, and compare. Take the numbers from a small range such as `-5..5`, so that some are equal.',
+]
+
+[[exercise]]
+id = "mocks"
+dir = "08_mocks"
+title = "Testing without the bank"
+kind = "write tests"
+mode = "mutate"
+level = 3
+edit = ["tests.rs"]
+target = "mocks.rs"
+concepts = ["mockall", "traits as borders", "expectations"]
+docs = ["https://docs.rs/mockall/latest/mockall/"]
+hints = [
+  'There are four ways through `checkout`: success, sold out, declined, and a free order. Each deserves a test.',
+  '`.times(1)` says how often, `.with(eq("ana"), eq(500))` from `mockall::predicate::eq` says with which values.',
+  'To say that something must not happen, pass in a fresh `MockMailer::new()` without any expectation.',
+  'In the declined test, `warehouse` needs `expect_release().times(1)`. In all others it has no expectation for `release`.',
+]
+
+[[exercise]]
+id = "snapshots"
+dir = "09_snapshots"
+title = "Checking a whole page at once"
+kind = "write tests"
+mode = "mutate"
+level = 3
+edit = ["tests.rs"]
+target = "snapshots.rs"
+concepts = ["insta", "inline snapshots", "unstable output"]
+docs = ["https://docs.rs/insta/latest/insta/", "https://insta.rs/docs/quickstart/"]
+hints = [
+  'For `scrub`, `split_once("Printed: ")` gives you the part before the time. Put `Printed: [time]` behind it.',
+  'Write `insta::assert_snapshot!(scrub(&receipt(&lines, 100)), @"");` and run the check. The failure shows the text that belongs between the quotes.',
+  'Which lines make a receipt interesting? A count above 9, an amount such as 0.05, a name with more than 14 letters.',
+  'One snapshot needs a discount, and another one needs a discount of 0.',
+]

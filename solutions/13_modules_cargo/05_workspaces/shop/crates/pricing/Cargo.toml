@@ -1,0 +1,8 @@
+[package]
+name = "pricing"
+version.workspace = true
+edition.workspace = true
+
+# Easy to forget: without these two lines the lints of the workspace do nothing.
+[lints]
+workspace = true

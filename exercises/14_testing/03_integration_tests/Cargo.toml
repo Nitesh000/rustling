@@ -1,0 +1,11 @@
+[package]
+name = "integration_tests"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "integration_tests.rs"
+
+[dev-dependencies]
+tempfile.workspace = true

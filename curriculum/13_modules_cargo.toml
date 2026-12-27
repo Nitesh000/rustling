@@ -1,0 +1,104 @@
+id = "13_modules_cargo"
+title = "Modules & Cargo"
+part = "Core Rust"
+summary = 'How to split a program into files and crates, decide who may see what, and let Cargo do the boring work.'
+
+[[exercise]]
+id = "modules"
+dir = "01_modules"
+title = "One crate, many files"
+kind = "fix"
+mode = "test"
+level = 2
+edit = ["modules.rs", "order.rs", "order/discount.rs"]
+concepts = ["mod", "use", "crate", "super"]
+docs = ["https://doc.rust-lang.org/book/ch07-05-separating-modules-into-different-files.html", "https://doc.rust-lang.org/book/ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html"]
+hints = [
+  'The compiler does not know order.rs yet. Which file is its parent, and how does a parent load a child?',
+  'order/discount.rs is a child of order.rs, so order.rs needs the line that loads it. The tests use both modules from outside, so they have to be public.',
+  '''Inside a module, `use menu::Dish;` looks for a `menu` in that module. Start the path at the top of the crate with `crate::`, or in the parent with `super::`.''',
+]
+
+[[exercise]]
+id = "visibility"
+dir = "02_visibility"
+title = "Who may touch the money?"
+kind = "fix"
+mode = "test"
+level = 2
+edit = ["visibility.rs"]
+doctest = true
+concepts = ["pub", "pub(crate)", "private fields", "invariants"]
+docs = ["https://doc.rust-lang.org/reference/visibility-and-privacy.html", "https://doc.rust-lang.org/book/ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html"]
+hints = [
+  'Go through the fields and methods one by one, and ask who calls them: only this file, audit.rs, or users?',
+  '`history` is needed by audit.rs, but users must not see it. There is a visibility between private and `pub`.',
+  'Private: `balance_cents`, `history` (the field), `book`. `pub(crate)`: the method `history`. `pub`: `new`, `deposit`, `withdraw`, `balance`.',
+]
+
+[[exercise]]
+id = "reexports"
+dir = "03_reexports"
+title = "A tidy front door"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["reexports.rs"]
+concepts = ["pub use", "prelude", "public API"]
+docs = ["https://doc.rust-lang.org/book/ch07-04-bringing-paths-into-scope-with-the-use-keyword.html#re-exporting-names-with-pub-use", "https://rust-lang.github.io/api-guidelines/necessities.html"]
+hints = [
+  '`pub use client::Client;` is the first one. Where does `Error` live? Follow the modules from the top of the crate.',
+  'The prelude is a public module that you write right here: `pub mod prelude { ... }`. Inside it, paths start with `crate::`.',
+  'A whole crate can be exported as well: `pub use serde_json;`.',
+]
+
+[[exercise]]
+id = "cargo_features"
+dir = "04_cargo_features"
+title = "Pay only for what you use"
+kind = "refactor"
+mode = "test"
+level = 3
+edit = ["logline/Cargo.toml", "logline/src/lib.rs"]
+concepts = ["[features]", "optional dependencies", "#[cfg]", "cfg!"]
+docs = ["https://doc.rust-lang.org/cargo/reference/features.html", "https://doc.rust-lang.org/reference/conditional-compilation.html"]
+hints = [
+  'Begin with Cargo.toml. You need three lines under `[features]`, and one more word in the line of the dependency.',
+  '`color = []` switches no dependency on. `json = ["dep:logline-json"]` does, and the dependency needs `optional = true`.',
+  'In lib.rs, the function `json` and the `use` line at the top only make sense with the feature. An import without a user is a warning, and a crate that is not there is an error.',
+  'For `paint`, an `if cfg!(feature = "color")` with an `else` is enough. For `json` you need `#[cfg(feature = "json")]`, above the function and above the `use`.',
+]
+
+[[exercise]]
+id = "workspaces"
+dir = "05_workspaces"
+title = "One project, several crates"
+kind = "refactor"
+mode = "test"
+level = 3
+edit = ["shop/Cargo.toml", "shop/crates/pricing/Cargo.toml", "shop/crates/api/Cargo.toml", "shop/crates/report/Cargo.toml"]
+concepts = ["[workspace]", "inheritance", "workspace lints"]
+docs = ["https://doc.rust-lang.org/cargo/reference/workspaces.html", "https://doc.rust-lang.org/book/ch14-03-cargo-workspaces.html"]
+hints = [
+  '`members` accepts patterns: a `*` stands for any folder name.',
+  'The path of `pricing` in the file at the top is relative to that file: `pricing = { path = "crates/pricing" }`.',
+  'A member that inherits everything looks like this: `version.workspace = true`, `edition.workspace = true`, `pricing.workspace = true` under `[dependencies]`, and `workspace = true` under `[lints]`.',
+  'The lint goes under `[workspace.lints.rust]` in the file at the top.',
+]
+
+[[exercise]]
+id = "build_scripts"
+dir = "06_build_scripts"
+title = "Code that writes code"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["build.rs"]
+concepts = ["build.rs", "OUT_DIR", "include!", "rerun-if-changed"]
+docs = ["https://doc.rust-lang.org/cargo/reference/build-scripts.html", "https://doc.rust-lang.org/cargo/reference/build-script-examples.html"]
+hints = [
+  'Go through `text.lines()`, skip what has to be skipped, and use `split_once` for the rest.',
+  '''Some messages contain quotes and backslashes. Printing them between two `"` gives broken Rust code. Which format specifier prints text the way it would look in source code?''',
+  '''`{:?}` writes a string with quotes and with everything escaped: `code.push_str(&format!("({:?}, {:?}),\n", key, message))`.''',
+  'For Cargo: `println!("cargo::rerun-if-changed=messages.txt");` in `main`.',
+]

@@ -1,0 +1,12 @@
+[package]
+name = "args_env"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "args_env.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

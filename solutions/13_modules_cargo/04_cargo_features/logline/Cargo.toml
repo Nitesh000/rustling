@@ -1,0 +1,18 @@
+# cargo_features: Pay only for what you use (one possible solution)
+
+[package]
+name = "logline"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = ["color"]
+color = []
+# `dep:` keeps the crate's name out of our list of features. If we replace it
+# with another JSON crate one day, users won't notice.
+json = ["dep:logline-json"]
+
+[dependencies]
+logline-json = { path = "json", optional = true } # stands for a big crate from crates.io
+
+[workspace]

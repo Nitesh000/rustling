@@ -1,0 +1,9 @@
+# Messages for people. Codes never change, texts may.
+
+E001 = Can't read the file
+E002 = Unknown key. Did you mean "timeout"?
+E003 = A line must look like key = value
+
+# Windows
+E100 = The path C:\temp is not writable
+E101 = {} is not a number

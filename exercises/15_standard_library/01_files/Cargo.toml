@@ -1,0 +1,15 @@
+[package]
+name = "files"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "files.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dev-dependencies]
+tempfile.workspace = true

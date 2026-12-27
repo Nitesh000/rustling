@@ -1,0 +1,17 @@
+[package]
+name = "log_analyzer"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "log_analyzer.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[[bin]]
+name = "log_analyzer_cli"
+path = "main.rs"
+test = false

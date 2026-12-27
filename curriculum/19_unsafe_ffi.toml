@@ -1,0 +1,119 @@
+id = "19_unsafe_ffi"
+title = "Unsafe & FFI"
+part = "Advanced Rust"
+summary = 'What `unsafe` really allows, how to hide it behind a safe interface, and how Rust and C call each other.'
+
+[[exercise]]
+id = "raw_pointers"
+dir = "01_raw_pointers"
+title = "Pointers without a safety net"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["raw_pointers.rs"]
+concepts = ["*const T", "*mut T", "unsafe fn", "ptr::read"]
+docs = ["https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html", "https://doc.rust-lang.org/std/primitive.pointer.html"]
+hints = [
+  'For `sum_raw`, either loop with `ptr.add(i)`, or turn pointer and length into a slice with `std::slice::from_raw_parts` and use normal code. Read what that function says about null.',
+  '`*a` would move the value out and leave a second owner behind. `std::ptr::read` copies the bytes out, and `std::ptr::write` writes without dropping the old value.',
+  '`std::ptr::eq(x, y)` compares two references by address, and it is safe. `items.iter().position(...)` does the rest.',
+]
+
+[[exercise]]
+id = "safe_wrapper"
+dir = "02_safe_wrapper"
+title = "Safe on the outside"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["safe_wrapper.rs"]
+concepts = ["soundness", "SAFETY comments", "invariants"]
+docs = ["https://doc.rust-lang.org/nomicon/working-with-unsafe.html", "https://doc.rust-lang.org/std/primitive.slice.html#method.split_at_mut"]
+hints = [
+  'Go through each `SAFETY` comment and ask: which code makes sure that this is true? Where the answer is "the caller, hopefully", a check is missing.',
+  '`two_rows_mut` needs three checks before the `unsafe` block: is `a` a row, is `b` a row, and are they different?',
+  '''In a grid that is 3 wide, x = 3 and y = 0 give the index 3. That is a valid index, but it is the cell (0, 1). Check `x` and `y` one by one, before you multiply.''',
+]
+
+[[exercise]]
+id = "memory_layout"
+dir = "03_memory_layout"
+title = "How big is it?"
+kind = "predict"
+mode = "test"
+level = 3
+edit = ["memory_layout.rs"]
+concepts = ["alignment", "padding", "repr(C)", "niches"]
+docs = ["https://doc.rust-lang.org/reference/type-layout.html", "https://doc.rust-lang.org/nomicon/data.html"]
+hints = [
+  'Draw `InC` as a row of boxes, one for each byte. `kind` goes into box 0. `length` needs four boxes and has to start at 0, 4, 8, ...',
+  'At the end, round the size up to a multiple of the biggest alignment. That holds for `InC`, `InRust` and `Option<u32>`, but not for a packed struct: its alignment is 1.',
+  'For `Packet`: put the fields with the biggest alignment first, then there is nothing to fill.',
+]
+
+[[exercise]]
+id = "c_strings"
+dir = "04_c_strings"
+title = "Text for C"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["c_strings.rs"]
+concepts = ["CString", "CStr", "extern \"C\""]
+docs = ["https://doc.rust-lang.org/std/ffi/struct.CString.html", "https://doc.rust-lang.org/std/ffi/struct.CStr.html"]
+hints = [
+  '`CString::new(text)?` returns the error that you need. Keep the result in a variable, and call `as_ptr()` on that variable.',
+  '`CStr::from_ptr` trusts the pointer, so check `is_null()` first. `to_string_lossy()` never fails.',
+  '`CStr` also has a safe function that looks for the zero inside of a byte slice: `from_bytes_until_nul`.',
+  'A text of 4 bytes needs a field of 5. Do all checks before you write the first byte.',
+]
+
+[[exercise]]
+id = "maybe_uninit"
+dir = "05_maybe_uninit"
+title = "Memory without a value"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["maybe_uninit.rs"]
+concepts = ["MaybeUninit", "invariants", "Drop"]
+docs = ["https://doc.rust-lang.org/std/mem/union.MaybeUninit.html", "https://doc.rust-lang.org/nomicon/unchecked-uninit.html"]
+hints = [
+  '`push`: if `len` is `N`, return `Err(value)`. Otherwise `write` the value into `places[len]` and count up. `write` is safe.',
+  '`pop`: count `len` down first, then move the value out with `assume_init_read`. After that the place counts as empty.',
+  'A MaybeUninit never drops its value. So `StackVec` needs its own `impl Drop` that drops the filled places, and only those.',
+  'In `drop`: `unsafe { self.places[..self.len].assume_init_drop() }`. Popping until the list is empty works as well.',
+]
+
+[[exercise]]
+id = "send_sync"
+dir = "06_send_sync"
+title = "A promise about threads"
+kind = "fix"
+mode = "test"
+level = 4
+edit = ["send_sync.rs"]
+concepts = ["Send", "Sync", "unsafe impl"]
+docs = ["https://doc.rust-lang.org/nomicon/send-and-sync.html", "https://doc.rust-lang.org/std/marker/trait.Send.html"]
+hints = [
+  'You need two lines: one `unsafe impl` for `Send` and one for `Sync`. The methods stay as they are.',
+  'With a condition it looks like this: `unsafe impl<T: ...> Send for Owned<T> {}`. What must be true for `T`?',
+  'Moving an `Owned<T>` moves a `T`. Sharing an `Owned<T>` gives others a `&T`. Look at the two definitions at the top of the file again.',
+]
+
+[[exercise]]
+id = "call_c"
+dir = "07_call_c"
+title = "Rust and C in both directions"
+kind = "project"
+mode = "test"
+level = 4
+edit = ["call_c.rs"]
+concepts = ["extern \"C\"", "callbacks", "Box::into_raw", "catch_unwind"]
+docs = ["https://doc.rust-lang.org/nomicon/ffi.html", "https://doc.rust-lang.org/std/panic/fn.catch_unwind.html"]
+hints = [
+  'For `qsort`: cast the two pointers to `*const i32`, read the numbers, and use `cmp`. `Ordering as c_int` gives -1, 0 or 1. The first argument is `values.as_mut_ptr().cast()`.',
+  '`stats_new` is `Box::into_raw(Box::default())`. `stats_free` checks for null, then drops `Box::from_raw(stats)`.',
+  '''`stats.as_mut()` on a raw pointer returns an Option: `None` for null. With `let ... else { return STATS_NULL };` that is one line.''',
+  '''Put the loop of `stats_add` into `catch_unwind(AssertUnwindSafe(|| { ... }))` and turn `Err` into `STATS_PANIC`. The assert in `Stats::add` runs before anything changes, so the handle stays usable.''',
+]

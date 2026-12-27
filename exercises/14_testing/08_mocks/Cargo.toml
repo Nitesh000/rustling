@@ -1,0 +1,11 @@
+[package]
+name = "mocks"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "mocks.rs"
+
+[dev-dependencies]
+mockall.workspace = true

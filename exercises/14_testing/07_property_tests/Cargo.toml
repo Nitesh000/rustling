@@ -1,0 +1,15 @@
+[package]
+name = "property_tests"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "property_tests.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dev-dependencies]
+proptest.workspace = true

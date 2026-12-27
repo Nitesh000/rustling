@@ -1,0 +1,13 @@
+[package]
+name = "build_scripts"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[lib]
+path = "build_scripts.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

@@ -1,0 +1,12 @@
+[package]
+name = "call_c"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "call_c.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

@@ -1,0 +1,12 @@
+[package]
+name = "c_strings"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "c_strings.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

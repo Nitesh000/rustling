@@ -1,0 +1,12 @@
+[package]
+name = "clocks"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "clocks.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

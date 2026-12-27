@@ -1,0 +1,10 @@
+[package]
+name = "report"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+pricing.workspace = true
+
+[lints]
+workspace = true

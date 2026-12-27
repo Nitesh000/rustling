@@ -1,0 +1,12 @@
+[package]
+name = "raw_pointers"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "raw_pointers.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

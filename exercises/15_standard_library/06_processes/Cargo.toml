@@ -1,0 +1,18 @@
+[package]
+name = "processes"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "processes.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+# A small program for the tests to start.
+[[bin]]
+name = "processes_worker"
+path = "worker.rs"
+test = false

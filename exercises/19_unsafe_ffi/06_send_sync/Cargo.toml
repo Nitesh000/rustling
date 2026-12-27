@@ -1,0 +1,12 @@
+[package]
+name = "send_sync"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "send_sync.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

@@ -1,0 +1,12 @@
+[package]
+name = "maybe_uninit"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "maybe_uninit.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

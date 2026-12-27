@@ -1,0 +1,138 @@
+id = "15_standard_library"
+title = "Standard library"
+part = "Core Rust"
+summary = 'Files, paths, clocks, other programs and the command line: how a Rust program talks to the computer around it.'
+
+[[exercise]]
+id = "files"
+dir = "01_files"
+title = "Files, and what can go wrong with them"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["files.rs"]
+concepts = ["std::fs", "ErrorKind", "OpenOptions", "atomic save"]
+docs = ["https://doc.rust-lang.org/std/fs/index.html", "https://doc.rust-lang.org/std/io/enum.ErrorKind.html"]
+hints = [
+  'For `read_or`, use a `match` on `fs::read_to_string(path)`. One arm has a condition: `Err(err) if err.kind() == ...`.',
+  'To append, open the file with `OpenOptions::new().append(true).create(true).open(path)?` and write the line with `write_all` or `writeln!`.',
+  '`save` is two calls with a `?` in between: `fs::write(&temporary, text)?` and `fs::rename(&temporary, path)`.',
+]
+
+[[exercise]]
+id = "buffered_io"
+dir = "02_buffered_io"
+title = "One trip instead of a thousand"
+kind = "optimize"
+mode = "test"
+level = 2
+edit = ["buffered_io.rs"]
+concepts = ["BufReader", "BufWriter", "flush"]
+docs = ["https://doc.rust-lang.org/std/io/struct.BufWriter.html", "https://doc.rust-lang.org/std/io/struct.BufReader.html"]
+hints = [
+  'Wrap `out` in a `BufWriter` at the top of the function. The loop can stay as it is.',
+  'What happens to the data that is still in the buffer at the end of the function, and to an error while it is written? There is a method that writes it now and returns a `Result`.',
+  'For reading, `BufReader::new(input).lines()` gives you complete lines, each as a `Result`. You need `use std::io::BufRead;`.',
+]
+
+[[exercise]]
+id = "own_reader"
+dir = "03_own_reader"
+title = "Your own Read and Write"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["own_reader.rs"]
+concepts = ["Read", "Write", "partial reads", "wrappers"]
+docs = ["https://doc.rust-lang.org/std/io/trait.Read.html", "https://doc.rust-lang.org/std/io/trait.Write.html"]
+hints = [
+  'After `let n = self.inner.read(buf)?;` only `buf[..n]` holds new data. Change those bytes, then return `Ok(n)`.',
+  'The key continues across calls: use `self.position % 4` for each byte, and add 1 to `self.position` after it.',
+  'In `write`, let the inner writer go first. It tells you how many bytes it accepted, and only those belong in the sum.',
+]
+
+[[exercise]]
+id = "paths"
+dir = "04_paths"
+title = "Paths are not strings"
+kind = "debug"
+mode = "test"
+level = 2
+edit = ["paths.rs"]
+concepts = ["Path", "PathBuf", "components", "path traversal"]
+docs = ["https://doc.rust-lang.org/std/path/struct.Path.html", "https://doc.rust-lang.org/std/path/enum.Component.html"]
+hints = [
+  '`backup_name` has to add something at the end and must not replace anything. `path.as_os_str().to_owned()` gives you an `OsString`, which has `push`.',
+  '`path.extension()` returns an `Option<&OsStr>`, and `OsStr` has `eq_ignore_ascii_case`.',
+  'For `resolve`, go through `Path::new(request).components()` with a `match`. Which kinds of `Component` are harmless?',
+  '`Component::Normal(name)` is pushed onto the path, `Component::CurDir` is skipped, and everything else returns `None`. Then think of a request without any name in it.',
+]
+
+[[exercise]]
+id = "clocks"
+dir = "05_clocks"
+title = "Two clocks for two questions"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["clocks.rs"]
+concepts = ["Instant", "SystemTime", "Duration", "testable time"]
+docs = ["https://doc.rust-lang.org/std/time/index.html", "https://doc.rust-lang.org/std/time/struct.Duration.html"]
+hints = [
+  '`now.duration_since(modified)` is an `Err` if `modified` is later. What should the function return then?',
+  'For `show`, take `duration.as_secs()` and `match` on ranges: `0`, `1..60`, `60..3600` and the rest. `{:02}` prints two digits.',
+  'Write `remaining` first: the pause minus the time since the last use, without going below zero. `saturating_sub` helps.',
+  '`try_use` is then short: it is allowed if `remaining(now)` is zero, and only then you store `now`.',
+]
+
+[[exercise]]
+id = "processes"
+dir = "06_processes"
+title = "Starting other programs"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["processes.rs"]
+concepts = ["Command", "Stdio::piped", "exit status", "pipes and deadlocks"]
+docs = ["https://doc.rust-lang.org/std/process/struct.Command.html", "https://doc.rust-lang.org/std/process/struct.Child.html"]
+hints = [
+  'Start with the simple part: `spawn` with three pipes, then `child.wait_with_output()`. It reads both outputs and waits. After that, look at `status`.',
+  'Take `stdin` out of the child and give it to a thread that calls `write_all`. `std::thread::scope` lets the thread borrow `input`.',
+  'With `move` the thread owns `stdin` and drops it at its end. That tells the program that nothing more will come.',
+  'If the program ends early, `write_all` returns an error of the kind `BrokenPipe`. That one is fine. And check the exit status before the result of the writer.',
+]
+
+[[exercise]]
+id = "args_env"
+dir = "07_args_env"
+title = "Settings from outside"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["args_env.rs"]
+concepts = ["env::args", "env::var", "precedence", "testable input"]
+docs = ["https://doc.rust-lang.org/book/ch12-01-accepting-command-line-arguments.html", "https://doc.rust-lang.org/std/env/fn.args.html"]
+hints = [
+  'Use `let mut args = args.into_iter().skip(1);` and `while let Some(arg) = args.next()`. Inside the loop you can call `args.next()` again to get the value of `--port`.',
+  'Keep the port in an `Option<u16>` during the loop. Only at the end you know whether to ask for the variable, and then for the default.',
+  '`arg.strip_prefix("--port=")` returns the part after the `=`. Compare `--port` alone with `==`, or `--portable` gets through.',
+  'A small helper `fn parse_port(source: &str, text: &str) -> Result<u16, String>` can write the error message for both the argument and the variable.',
+]
+
+[[exercise]]
+id = "log_analyzer"
+dir = "08_log_analyzer"
+title = "What happened on the server?"
+kind = "project"
+mode = "test"
+level = 3
+edit = ["log_analyzer.rs"]
+concepts = ["BufRead", "parsing", "Display", "percentiles"]
+docs = ["https://doc.rust-lang.org/std/io/trait.BufRead.html", "https://doc.rust-lang.org/std/fmt/index.html"]
+hints = [
+  'Split the work. A helper `fn parse_line(line: &str) -> Option<...>` takes care of one line, and `?` leaves it as soon as something is wrong.',
+  '''`lines()` gives an error for bytes that are not text. `read_until(b'\n', &mut buffer)` reads any bytes, and `String::from_utf8_lossy` makes text of them. Clear the buffer after each line.''',
+  'For `top_paths`, collect the map into a `Vec` and sort by the count in reverse, for example with `std::cmp::Reverse`. The map is sorted by name already, and `sort_by_key` keeps that order for equal counts.',
+  'Percentile: `(requests * percent).div_ceil(100).max(1)` is the number of the request. The first one has the index 0.',
+  'For the share of errors, divide as `f64` and print with `{:.1}`. Do that only if there are requests.',
+]
