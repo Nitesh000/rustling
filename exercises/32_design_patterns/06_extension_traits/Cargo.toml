@@ -1,0 +1,12 @@
+[package]
+name = "extension_traits"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "extension_traits.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

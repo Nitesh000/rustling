@@ -1,0 +1,145 @@
+id = "33_architecture"
+title = "Software architecture"
+part = "Industry expert"
+summary = 'How to cut a large program into parts that can change independently: ports and adapters, domain types, events, and modules with clear borders.'
+
+[[exercise]]
+id = "ports_adapters"
+dir = "01_ports_adapters"
+title = "The core doesn't know the database"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["signup.rs", "sqlite_users.rs"]
+concepts = ["ports and adapters", "error translation", "rusqlite"]
+docs = [
+  "https://docs.rs/rusqlite/latest/rusqlite/",
+  "https://doc.rust-lang.org/book/ch10-02-traits.html",
+]
+hints = [
+  '''`sign_up` first cleans and checks the email (`trim`, `to_lowercase`, `split_once('@')`), then calls `self.users.add(&user)`, then `self.mailer.send(...)`.''',
+  'Translate the errors of the port with `map_err` and a `match`. An error of the mailer only sets `welcomed` to false.',
+  'In the adapter: `self.db.execute("INSERT INTO users (email, name) VALUES (?1, ?2)", rusqlite::params![user.email, user.name])`.',
+  'A violated rule is `rusqlite::Error::SqliteFailure(e, _)`. `e.extended_code` tells which kind of rule: compare it with `rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE`.',
+  '`query_row(...).optional()` turns "no rows" into `Ok(None)`. It needs `use rusqlite::OptionalExtension;`.',
+]
+
+[[exercise]]
+id = "repositories"
+dir = "02_repositories"
+title = "The contract behind the trait"
+kind = "write tests"
+mode = "mutate"
+level = 4
+edit = ["tests.rs"]
+target = "repositories.rs"
+concepts = ["repository", "contract tests", "optimistic locking"]
+docs = ["https://doc.rust-lang.org/book/ch11-01-writing-tests.html"]
+hints = [
+  'Go through the trait sentence by sentence. "Every save adds 1", "nothing changes", "whether there was something", "ordered by id": each needs a check.',
+  'For conflicts: save a product, change and save it again, and then try to save the FIRST state once more. Afterwards look at what is stored.',
+  '''Also save a product with version 1 that doesn't exist. That happens when somebody else has removed it.''',
+  'For pages: save the ids in a mixed order. Check a page from the start, a page after an existing id, and a small limit.',
+]
+
+[[exercise]]
+id = "domain_types"
+dir = "03_domain_types"
+title = "Parse, don't validate"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["domain_types.rs"]
+concepts = ["domain types", "TryFrom", "illegal states"]
+docs = [
+  "https://doc.rust-lang.org/std/convert/trait.TryFrom.html",
+  "https://doc.rust-lang.org/std/num/type.NonZeroU32.html",
+]
+hints = [
+  'Match on everything that belongs to the status at once: `match (row.status.as_str(), row.payment, row.tracking)`. Write the three valid cases first.',
+  '`u32::try_from(row.count)` fails for negative and for too large numbers. `NonZeroU32::new` returns `None` for 0.',
+  'Turn the lines into an iterator of `Result<Line, InvalidOrder>`. `next()` gives the first (or `NoLines`), and `collect::<Result<Vec<_>, _>>()?` the rest.',
+  '`most_expensive`: start with `&self.lines.first` as the best one, and compare it with every line of `rest`.',
+]
+
+[[exercise]]
+id = "event_sourcing"
+dir = "04_event_sourcing"
+title = "Store what happened"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["event_sourcing.rs"]
+concepts = ["event sourcing", "decide and apply", "optimistic locking"]
+docs = [
+  "https://martinfowler.com/eaaDev/EventSourcing.html",
+  "https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing",
+]
+hints = [
+  'Start with `apply`: one line for each kind of event, and at the end `self.version += 1`. No checks. `replay` applies all events to `Account::default()`.',
+  '''`decide` is a `match command` that only returns errors or events. It gets `&self`, so it can't change anything.''',
+  'Amounts of 0 or less are refused before all other checks of the amount. `Close` returns two events if there is money left: `Withdrawn` and `Closed`.',
+  '`append` compares `expected` with the current length of the list, and refuses if they differ.',
+  '`handle`: replay, decide, remember the version, apply the new events to the state, append them, return the state.',
+]
+
+[[exercise]]
+id = "cqrs"
+dir = "05_cqrs"
+title = "A second model for reading"
+kind = "debug"
+mode = "test"
+level = 4
+edit = ["cqrs.rs"]
+concepts = ["CQRS", "read model", "at least once", "idempotence"]
+docs = [
+  "https://martinfowler.com/bliki/CQRS.html",
+  "https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs",
+]
+hints = [
+  '`handle` checks for positions that are too high. What does it do with a position that it has seen before?',
+  'An event with `position <= self.position` has been worked in already. Ignore it, but return `Ok(())`: for the queue it is done.',
+  'For a cancelled order the table uses the price of today. But it was the price at the time of the order that was added.',
+  'Remember in `OpenOrder` how many cents the order brought, and subtract exactly this number.',
+]
+
+[[exercise]]
+id = "dependency_injection"
+dir = "06_dependency_injection"
+title = "Hand in the clock"
+kind = "refactor"
+mode = "test"
+level = 3
+edit = ["dependency_injection.rs"]
+concepts = ["dependency injection", "fakes", "time in tests"]
+docs = [
+  "https://doc.rust-lang.org/book/ch18-02-trait-objects.html",
+  "https://doc.rust-lang.org/std/time/struct.SystemTime.html",
+]
+hints = [
+  'The service needs two more fields: `clock: Box<dyn Clock>` and `tokens: Box<dyn TokenSource>`. `#[derive(Default)]` has to go then.',
+  'Replace every `SystemTime::now()` by `self.clock.now()`, and `RandomTokens` by `self.tokens`.',
+  '`elapsed()` asks the clock of the system too, only less visibly. Use `now.duration_since(link.created)`.',
+  'A link that is exactly 15 minutes old is too old. This rule is in two places. A function `is_valid(&self, now: SystemTime) -> bool` for `Link` puts it into one.',
+]
+
+[[exercise]]
+id = "modular_shop"
+dir = "07_modular_shop"
+title = "A shop made of modules"
+kind = "project"
+mode = "test"
+level = 5
+edit = ["inventory.rs", "checkout.rs"]
+concepts = ["modular monolith", "reservations", "compensation", "events"]
+docs = [
+  "https://doc.rust-lang.org/book/ch07-02-defining-modules-to-control-scope-and-privacy.html",
+  "https://martinfowler.com/bliki/MonolithFirst.html",
+]
+hints = [
+  'For each sku the inventory needs two numbers: `on_hand` and `reserved`. What is available is the difference.',
+  '''`reserve` can go through the items one by one and collect them in a `Reservation`. If one doesn't fit, call `self.release(reservation)` and return the error.''',
+  '`commit` lowers both numbers, `release` only `reserved`.',
+  '`place_order` in this order: empty cart, prices, reserve, charge. If the charge fails: release. If it works: commit, and only then a new id and the event.',
+  '`cancel` starts with `self.orders.remove(&order)`. An order has to remember its items and its `PaymentId`. The next id comes from a counter, not from the number of orders.',
+]

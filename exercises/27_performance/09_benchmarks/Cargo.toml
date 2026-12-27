@@ -1,0 +1,12 @@
+[package]
+name = "benchmarks"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "benchmarks.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

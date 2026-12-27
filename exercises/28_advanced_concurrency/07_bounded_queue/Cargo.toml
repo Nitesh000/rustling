@@ -1,0 +1,15 @@
+[package]
+name = "bounded_queue"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dev-dependencies]
+loom.workspace = true
+
+[lib]
+path = "lib.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

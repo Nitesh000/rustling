@@ -1,0 +1,15 @@
+[package]
+name = "arc_swap_config"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+arc-swap.workspace = true
+
+[lib]
+path = "arc_swap_config.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

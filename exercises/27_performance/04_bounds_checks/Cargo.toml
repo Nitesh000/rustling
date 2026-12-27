@@ -1,0 +1,12 @@
+[package]
+name = "bounds_checks"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "bounds_checks.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

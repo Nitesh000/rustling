@@ -1,0 +1,12 @@
+[package]
+name = "type_state"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "type_state.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

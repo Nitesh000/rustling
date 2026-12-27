@@ -1,0 +1,164 @@
+id = "32_design_patterns"
+title = "Design patterns"
+part = "Industry expert"
+summary = 'Proven forms for code that many people change: types that prevent mistakes, builders, guards, commands and visitors, the way Rust does them.'
+
+[[exercise]]
+id = "newtypes"
+dir = "01_newtypes"
+title = "A number is not just a number"
+kind = "refactor"
+mode = "test"
+level = 3
+edit = ["newtypes.rs"]
+concepts = ["newtype", "type alias", "From"]
+docs = [
+  "https://doc.rust-lang.org/rust-by-example/generics/new_types.html",
+  "https://rust-lang.github.io/api-guidelines/type-safety.html",
+]
+hints = [
+  'Start with `pub struct CustomerId(u64);` and the same for the other two. Then work through the errors of the compiler.',
+  'Ids are keys of a `HashMap` and get copied: `#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]`.',
+  '`Cents` needs `impl Add for Cents` and `impl fmt::Display for Cents` with `write!(f, "{}.{:02}", self.0 / 100, self.0 % 100)`.',
+  'One of the last errors is in `cancel`. Compare the order of the arguments with the definition of `add_credit`.',
+]
+
+[[exercise]]
+id = "builders"
+dir = "02_builders"
+title = "Many options, few of them needed"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["builders.rs"]
+concepts = ["builder pattern", "impl Into<String>", "validation"]
+docs = ["https://rust-unofficial.github.io/patterns/patterns/creational/builder.html"]
+hints = [
+  'The builder has nearly the same fields as `Server`. `builder()` fills in the defaults.',
+  'Every method looks like this: `pub fn timeout(mut self, timeout: Duration) -> Self { self.timeout = timeout; self }`.',
+  'The default port depends on TLS, which may be set later. So remember `port: Option<u16>` and decide in `build`.',
+  '`build` checks one rule after the other with `return Err(...)`, and then moves the fields into `Ok(Server { ... })`.',
+]
+
+[[exercise]]
+id = "type_state"
+dir = "03_type_state"
+title = "What must not happen doesn't compile"
+kind = "refactor"
+mode = "test"
+doctest = true
+level = 4
+edit = ["type_state.rs"]
+concepts = ["type state", "generics", "compile_fail"]
+docs = [
+  "https://docs.rust-embedded.org/book/static-guarantees/typestate-programming.html",
+  "https://doc.rust-lang.org/book/ch18-03-oo-design-patterns.html",
+]
+hints = [
+  '`pub struct Payment<State> { cents: u64, state: State }`, and one struct per state: `New`, `Authorized { bank_code: String }`, `Captured { receipt: u32 }`.',
+  'Write one block per state, such as `impl Payment<Authorized> { ... }`. What every state can do goes into `impl<State> Payment<State>`.',
+  'The methods that change the state take `self`, not `&self`: `pub fn capture(self, receipt: u32) -> Payment<Captured>`.',
+  'The example with two captures still compiles? Then `capture` borrows, or the payment can be copied.',
+]
+
+[[exercise]]
+id = "strategies"
+dir = "04_strategies"
+title = "Rules that can be exchanged"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["strategies.rs"]
+concepts = ["strategy pattern", "trait objects", "closures"]
+docs = [
+  "https://rust-unofficial.github.io/patterns/patterns/behavioural/strategy.html",
+  "https://doc.rust-lang.org/book/ch18-02-trait-objects.html",
+]
+hints = [
+  'The rules are of different types, so the list is `rules: Vec<(String, Box<dyn Discount>)>`.',
+  '`one_free_of` returns `move |cart: &[Item]| ...`. For each item: `item.count / take * item.cents`.',
+  '`offer` starts with the full price and no rule, and goes through the list. A rule replaces the best one only if its price is really lower.',
+  'A saving larger than the total: `total(cart).saturating_sub(rule.saving(cart))`.',
+]
+
+[[exercise]]
+id = "raii_guards"
+dir = "05_raii_guards"
+title = "Clean up, whatever happens"
+kind = "fix"
+mode = "test"
+level = 3
+edit = ["raii_guards.rs"]
+concepts = ["RAII", "Drop", "rollback"]
+docs = [
+  "https://doc.rust-lang.org/rust-by-example/scope/raii.html",
+  "https://rust-unofficial.github.io/patterns/patterns/behavioural/RAII.html",
+]
+hints = [
+  '''Write `struct BusyGuard<'a>(&'a Cell<usize>);`. Creating it adds 1, and its `Drop` subtracts 1.''',
+  'In `run`: `let _busy = BusyGuard::new(&self.busy);`, then `job()`. With `let _ = ...` the guard would be gone immediately.',
+  '`insert` returns the old value. The transaction can keep a list of the names and their old values: `undo: Vec<(String, Option<u64>)>`.',
+  '`Drop` goes through the list BACKWARDS. `Some(old)` is inserted again, and `None` means that the account has to be removed.',
+  '`commit(mut self)` only has to clear the list. `drop` runs after that and finds nothing to undo.',
+]
+
+[[exercise]]
+id = "extension_traits"
+dir = "06_extension_traits"
+title = "New methods for foreign types"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["extension_traits.rs"]
+concepts = ["extension traits", "blanket impl", "default methods"]
+docs = [
+  "https://rust-lang.github.io/rfcs/0445-extension-trait-conventions.html",
+  "https://doc.rust-lang.org/book/ch10-02-traits.html",
+]
+hints = [
+  '`shorten`: count with `self.chars().count()`. Cutting with `&self[..max]` counts bytes and can panic.',
+  'If the text is too long, it is `max - 1` characters and a `…`. Take care of `max` = 0.',
+  '`impl<I: Iterator> IteratorExt for I {}` is the whole impl, because `count_by` has a body in the trait. In there: `*counts.entry(key(&item)).or_insert(0) += 1;`.',
+  '`impl<T, E: Display> ResultExt<T> for Result<T, E>`, and in it a `match self`.',
+]
+
+[[exercise]]
+id = "commands"
+dir = "07_commands"
+title = "Undo and redo"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["commands.rs"]
+concepts = ["command pattern", "undo and redo", "char boundaries"]
+docs = [
+  "https://rust-unofficial.github.io/patterns/patterns/behavioural/command.html",
+  "https://doc.rust-lang.org/std/primitive.str.html#method.is_char_boundary",
+]
+hints = [
+  'What undoes an `Insert`? A `Delete`. And a `Delete` is undone by an `Insert` of the text that was there. So undoing needs no new kinds of commands.',
+  'Write `fn apply(text: &mut String, command: Command) -> Result<Command, InvalidPosition>`, which returns the command that undoes this one.',
+  '`text.is_char_boundary(at)` is also false behind the end. `text.get(range)` returns `None` for every invalid range.',
+  'The editor has two lists. `undo` pops from the first, applies, and pushes the result on the second. `redo` does the opposite. `execute` clears the second list, but only if it succeeded.',
+  'A group collects the inverse commands and reverses their order. If one fails, apply what you have collected so far, and return the error.',
+]
+
+[[exercise]]
+id = "visitors"
+dir = "08_visitors"
+title = "One tree, many questions"
+kind = "project"
+mode = "test"
+level = 4
+edit = ["visitors.rs"]
+concepts = ["visitor pattern", "trees", "default methods"]
+docs = [
+  "https://rust-unofficial.github.io/patterns/patterns/behavioural/visitor.html",
+  "https://docs.rs/syn/latest/syn/visit/index.html",
+]
+hints = [
+  '`walk` is a `match` with one arm per kind of node. For `Compare`: `visitor.visit(left); visitor.visit(right);`. Columns, numbers and texts have no children.',
+  'For `columns`, define `struct Columns(BTreeSet<String>);` inside of the function, write only `visit_column` for it, and start with `visitor.visit(expr)`.',
+  '`cost` needs `visit_compare` and `visit_call`. Both add something, and then have to call `walk(self, expr)`, or the children are never seen.',
+  '`lint` checks in `visit_compare`: `if let ("=", Expr::Column(name), Expr::Text(text)) = (op, left, right)`, and that the text is empty. Then it walks on.',
+]

@@ -1,0 +1,12 @@
+[package]
+name = "dependency_injection"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "dependency_injection.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

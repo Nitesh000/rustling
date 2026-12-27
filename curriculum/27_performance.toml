@@ -1,0 +1,180 @@
+id = "27_performance"
+title = "Performance"
+part = "Deep Rust"
+summary = 'Find out where the time goes and make code fast: fewer allocations, memory layouts the processor likes, better hashing, and honest measurements.'
+
+[[exercise]]
+id = "count_allocations"
+dir = "01_count_allocations"
+title = "Who asks for memory?"
+kind = "predict"
+mode = "test"
+level = 3
+edit = ["count_allocations.rs"]
+concepts = ["allocations", "capacity", "Arc"]
+docs = [
+  "https://nnethercote.github.io/perf-book/heap-allocations.html",
+  "https://doc.rust-lang.org/std/vec/struct.Vec.html#capacity-and-reallocation",
+]
+hints = [
+  'Empty collections have no buffer yet. A `Box` of a value without size needs none either.',
+  'A growing `Vec` of numbers starts with room for 4 elements, and doubles when it is full. How many steps does it take to reach 10?',
+  '`cloned` creates one buffer for the list and one for each text. Then `clone()` does all of it again.',
+  '`clone()` of an `Arc` only counts one owner more. `clear()` empties a `String`, but keeps its buffer.',
+]
+
+[[exercise]]
+id = "string_building"
+dir = "02_string_building"
+title = "One buffer for the whole report"
+kind = "optimize"
+mode = "test"
+level = 3
+edit = ["string_building.rs"]
+concepts = ["write!", "fmt::Write", "String::with_capacity"]
+docs = [
+  "https://doc.rust-lang.org/std/fmt/trait.Write.html",
+  "https://doc.rust-lang.org/std/macro.write.html",
+]
+hints = [
+  'Count what one row creates: three columns, a list, the joined text, and a new copy of the whole output.',
+  'Start with `use std::fmt::Write;` and `write!(out, "{},", sale.id).unwrap();`. The price can go straight into `out` too.',
+  'Turn `quote` into `fn push_quoted(out: &mut String, text: &str)`, which appends instead of returning a new `String`.',
+  '''For the doubled quotes: `text.split('"')` gives the parts between them. Push `""` before every part but the first.''',
+]
+
+[[exercise]]
+id = "cache_friendly"
+dir = "03_cache_friendly"
+title = "Keep together what is used together"
+kind = "optimize"
+mode = "test"
+level = 3
+edit = ["cache_friendly.rs"]
+concepts = ["cache lines", "struct of arrays", "data layout"]
+docs = [
+  "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.retain",
+  "https://doc.rust-lang.org/reference/type-layout.html",
+]
+hints = [
+  '`Army` gets four fields: `health: Vec<u32>`, `x: Vec<f32>`, `y: Vec<f32>` and `portrait: Vec<[u8; 64]>`. `push` adds one entry to each.',
+  '`get` builds a new `Unit` from the four entries with the same index. `self.health.get(index)?` handles an index that is too large.',
+  '`remove_dead` has to remove the same places from every `Vec`. If you change `health` first, you no longer know which units were dead.',
+  'For one column: `let mut health = self.health.iter(); self.x.retain(|_| health.next().is_some_and(|&h| h > 0));`. Do `health` itself last.',
+]
+
+[[exercise]]
+id = "bounds_checks"
+dir = "04_bounds_checks"
+title = "Loops without an index"
+kind = "optimize"
+mode = "test"
+level = 3
+edit = ["bounds_checks.rs"]
+concepts = ["bounds checks", "zip", "chunks_exact"]
+docs = [
+  "https://nnethercote.github.io/perf-book/bounds-checks.html",
+  "https://doc.rust-lang.org/std/primitive.slice.html#method.chunks_exact",
+]
+hints = [
+  '`dot`: `left.iter().zip(right.iter())` returns the pairs. Keep the `assert_eq!`: what does `zip` do when one side is longer?',
+  '`max_jump`: go through the list and through the same list without its first element: `samples.iter().zip(samples.iter().skip(1))`.',
+  '`Iterator::max` returns `None` for an empty list, so finish with `.max().unwrap_or(0)`.',
+  '`stereo_to_mono`: `samples.chunks_exact(2).map(|pair| pair[0].midpoint(pair[1])).collect()` passes. The compiler knows the length of the pair and removes these checks.',
+]
+
+[[exercise]]
+id = "fast_hashing"
+dir = "05_fast_hashing"
+title = "A hash function of your own"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["fast_hashing.rs"]
+concepts = ["Hasher", "BuildHasher", "entry"]
+docs = [
+  "https://doc.rust-lang.org/std/hash/trait.Hasher.html",
+  "https://nnethercote.github.io/perf-book/hashing.html",
+]
+hints = [
+  'In `write`, loop over the bytes and change `self.0` for each one: first `^=`, then multiply.',
+  'A normal `*` panics on overflow in debug builds. `self.0 = self.0.wrapping_mul(PRIME);` keeps the lowest 64 bits.',
+  '`contains_key`, `counts[key]` and `insert` each hash the key. `counts.entry(key)` does it once.',
+  'A map that grows hashes all keys again. Start with `FastMap::with_capacity_and_hasher(keys.len(), Default::default())`.',
+]
+
+[[exercise]]
+id = "small_vectors"
+dir = "06_small_vectors"
+title = "Short lists without the heap"
+kind = "optimize"
+mode = "test"
+level = 3
+edit = ["small_vectors.rs"]
+concepts = ["smallvec", "stack and heap"]
+docs = ["https://docs.rs/smallvec/1/smallvec/"]
+hints = [
+  '''Start with the type: `pub type Parts<'a> = SmallVec<[&'a str; 8]>;`. The function `parts` can stay as it is.''',
+  '`match_path` copies every part with `to_string()`. Comparing two `&str` needs no copy at all.',
+  '`let pattern = parts(pattern);` is enough, and `let mut values = Parts::new();` replaces the `Vec`.',
+]
+
+[[exercise]]
+id = "arena_allocation"
+dir = "07_arena_allocation"
+title = "Many small values, freed all at once"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["arena_allocation.rs"]
+concepts = ["arena", "bumpalo", "lifetimes"]
+docs = ["https://docs.rs/bumpalo/3/bumpalo/"]
+hints = [
+  'Go through `source.split_whitespace()`. A number or a name goes onto the list. An operator takes two expressions from the list and puts one back.',
+  'The last expression on the list is the RIGHT side. `waiting.pop()?` returns `None` from the function when an operand is missing.',
+  'Put nodes on the list with `waiting.push(&*arena.alloc(expr))`. The name of a variable needs `arena.alloc_str(word)`, because `source` may go away.',
+  'The list can be a normal `Vec`, or `bumpalo::collections::Vec::new_in(arena)`. At the end it must hold exactly one expression.',
+  '`eval_all`: create `let mut arena = Bump::new();` once, and call `arena.reset()` before each source.',
+]
+
+[[exercise]]
+id = "simd_search"
+dir = "08_simd_search"
+title = "Many bytes in one step"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["simd_search.rs"]
+concepts = ["SWAR", "SIMD", "memchr"]
+docs = [
+  "https://docs.rs/memchr/2/memchr/",
+  "https://doc.rust-lang.org/std/primitive.u64.html#method.from_le_bytes",
+]
+hints = [
+  '`u64::from(needle) * ONES` puts the needle into all 8 bytes. XOR it with the word, and the matching bytes become 0.',
+  '''If the result of the formula isn't 0, `trailing_zeros()` is the number of its lowest set bit. Divide by 8 to get the byte.''',
+  '`haystack.as_chunks::<8>()` returns the blocks as arrays, and the rest. Block number i starts at position `i * 8`.',
+  '`grep`: find a match with `memchr::memmem::find(&log[from..], needle)`. The line starts after the last `\n` before the match (`memrchr`) and ends at the next one (`memchr`), or at the end of the log.',
+  'After a match go on behind the end of that LINE. Take care that `from` never gets larger than `log.len()`.',
+]
+
+[[exercise]]
+id = "benchmarks"
+dir = "09_benchmarks"
+title = "Is it really faster?"
+kind = "project"
+mode = "test"
+level = 4
+edit = ["benchmarks.rs"]
+concepts = ["benchmarks", "black_box", "median", "criterion"]
+docs = [
+  "https://bheisler.github.io/criterion.rs/book/",
+  "https://doc.rust-lang.org/std/hint/fn.black_box.html",
+]
+hints = [
+  '`measure`: a loop for the warm-up, then one round per sample: `let start = now();`, the calls, and `(now() - start) as f64 / f64::from(rounds)`.',
+  'Wrap every call as `black_box(work());`, so that the compiler has to produce the result.',
+  '`median`: copy the slice, sort it with `sort_by(f64::total_cmp)`, and handle the empty, odd and even case.',
+  '`summarize` uses `median` twice: on the samples, and on the list of `(sample - median).abs()`.',
+  '`compare`: first decide if the difference is `<=` the noise or `<=` 1 %. Only then ask who won. The factor is the larger median divided by the smaller.',
+]

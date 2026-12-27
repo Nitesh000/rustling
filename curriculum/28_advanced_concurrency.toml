@@ -1,0 +1,141 @@
+id = "28_advanced_concurrency"
+title = "Advanced concurrency"
+part = "Deep Rust"
+summary = 'What locks, channels and Arc do inside. You build them yourself, and loom checks them under every possible order of events.'
+
+[[exercise]]
+id = "memory_ordering"
+dir = "01_memory_ordering"
+title = "What the other thread sees"
+kind = "debug"
+mode = "test"
+level = 4
+edit = ["memory_ordering.rs"]
+concepts = ["Release/Acquire", "Relaxed", "loom"]
+docs = [
+  "https://doc.rust-lang.org/nomicon/atomics.html",
+  "https://docs.rs/loom/0.7/loom/",
+]
+hints = [
+  'There are two problems. One is an ordering, the other is the order of the lines in `read`.',
+  'The reader loads the numbers first and looks at `ready` afterwards. What if the price is published in between?',
+  'Check the flag first. Then `store(true, Release)` and `load(Acquire)` on the flag belong together: whoever sees `true` also sees all earlier writes. The numbers can stay Relaxed.',
+]
+
+[[exercise]]
+id = "spin_lock"
+dir = "02_spin_lock"
+title = "Build a lock"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["spin_lock.rs"]
+concepts = ["AtomicBool", "swap", "guards", "UnsafeCell"]
+docs = [
+  "https://doc.rust-lang.org/std/sync/atomic/struct.Atomic.html#method.swap",
+  "https://marabos.nl/atomics/building-spinlock.html",
+]
+hints = [
+  '`self.locked.swap(true, Ordering::Acquire)` returns the old value. If that was `false`, the lock is yours now.',
+  'A guard is `Guard { lock: self, _value: PhantomData }`. Create it only if you really got the lock, because dropping it unlocks. So use `if` or `then(|| ...)`, not `then_some(...)`.',
+  '`Drop` is one line: `self.lock.locked.store(false, Ordering::Release);`.',
+  '`lock` can use `try_lock` in a loop, with `spin_loop()` after every failure.',
+]
+
+[[exercise]]
+id = "own_arc"
+dir = "03_own_arc"
+title = "Who turns off the light?"
+kind = "debug"
+mode = "test"
+level = 4
+edit = ["own_arc.rs"]
+concepts = ["Arc", "reference counting", "fetch_sub", "fence"]
+docs = [
+  "https://doc.rust-lang.org/nomicon/arc-mutex/arc.html",
+  "https://marabos.nl/atomics/building-arc.html",
+]
+hints = [
+  '`drop` first looks at the counter and then changes it. What happens if two threads look at the same time, and both see 2?',
+  '`fetch_sub` returns the value from BEFORE the subtraction. So whoever gets 1 back was the last owner. That is one single step.',
+  'Leaving says "I am finished with the value": that is a Release. The last owner has to see this from all the others: `fence(Ordering::Acquire)` before freeing.',
+  '`get_mut` needs the same promise from the owners that have left, so it loads the counter with `Acquire`.',
+]
+
+[[exercise]]
+id = "own_channel"
+dir = "04_own_channel"
+title = "Sleep until there is work"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["own_channel.rs"]
+concepts = ["Condvar", "channels", "disconnecting"]
+docs = [
+  "https://doc.rust-lang.org/std/sync/struct.Condvar.html",
+  "https://marabos.nl/atomics/building-channels.html",
+]
+hints = [
+  '`recv` is a loop: is there a message? Return it. Are there no senders? Return `None`. Otherwise `state = self.0.changed.wait(state).unwrap();`.',
+  '`send` locks, checks `has_receiver`, pushes, and calls `self.0.changed.notify_one()`.',
+  '"deadlock" in a test: the receiver sleeps, and nobody wakes it. It waits for messages, but also for `senders` to become 0.',
+  '`Drop` of the sender: subtract 1, and `notify_one()` if it was the last. `Drop` of the receiver: set `has_receiver` to false and empty the queue.',
+]
+
+[[exercise]]
+id = "arc_swap_config"
+dir = "05_arc_swap_config"
+title = "New settings without a restart"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["arc_swap_config.rs"]
+concepts = ["arc-swap", "snapshots", "read-copy-update"]
+docs = ["https://docs.rs/arc-swap/1/arc_swap/"]
+hints = [
+  'How often does `invoice` call `load()`? What if somebody calls `replace` between the two?',
+  'Load once at the start, `let settings = self.settings.load_full();`, and use only this version.',
+  '`change` copies, edits and stores. A version stored by somebody else in the meantime is overwritten.',
+  '`self.settings.rcu(|current| { ... })` returns the new version from the closure, and calls it again if the current version has changed meanwhile.',
+]
+
+[[exercise]]
+id = "sharded_map"
+dir = "06_sharded_map"
+title = "Many small locks"
+kind = "optimize"
+mode = "test"
+level = 4
+edit = ["sharded_map.rs"]
+concepts = ["sharding", "lock contention", "BuildHasher"]
+docs = [
+  "https://doc.rust-lang.org/std/hash/trait.BuildHasher.html#method.hash_one",
+  "https://docs.rs/dashmap/6/dashmap/",
+]
+hints = [
+  'The struct needs a list of maps, each with its own lock: `shards: Vec<Mutex<HashMap<K, V>>>`.',
+  '`std::hash::RandomState` creates hashes: `self.hasher.hash_one(key)`. Keep ONE of them in the struct. Each new one gives different hashes for the same key.',
+  'The number of the shard is `self.hasher.hash_one(key) % self.shards.len() as u64`. Only `new`, `shard` and `len` have to change.',
+  'Create the list with `std::iter::repeat_with(Mutex::default).take(shards).collect()`. `len` adds up the length of every shard.',
+]
+
+[[exercise]]
+id = "bounded_queue"
+dir = "07_bounded_queue"
+title = "A queue without locks"
+kind = "project"
+mode = "test"
+level = 5
+edit = ["bounded_queue.rs"]
+concepts = ["lock-free", "compare_exchange", "MaybeUninit", "loom"]
+docs = [
+  "https://docs.rs/crossbeam/0.8/crossbeam/queue/struct.ArrayQueue.html",
+  "https://doc.rust-lang.org/std/sync/atomic/struct.Atomic.html#method.compare_exchange_weak",
+]
+hints = [
+  'Start with `push` for one thread: `let p = self.tail.load(Relaxed); let slot = &self.slots[p % self.capacity()];`, then look at `slot.turn`.',
+  'Compare as a signed number: `turn.wrapping_sub(p) as isize`. 0 means go, below 0 means full, above 0 means that `p` is old: load `tail` again.',
+  'Claim the position with `self.tail.compare_exchange_weak(p, p.wrapping_add(1), Relaxed, Relaxed)`. On `Err(newer)` continue the loop with `p = newer`.',
+  'Load `turn` with Acquire and store it with Release. `tail` and `head` can be Relaxed, because they only hand out numbers.',
+  '`pop` compares `turn` with `p.wrapping_add(1)` and finally stores `p.wrapping_add(self.capacity())`. `Drop` is `while self.pop().is_some() {}`.',
+]

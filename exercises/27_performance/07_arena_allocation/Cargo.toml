@@ -1,0 +1,15 @@
+[package]
+name = "arena_allocation"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+bumpalo.workspace = true
+
+[lib]
+path = "arena_allocation.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

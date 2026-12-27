@@ -1,0 +1,12 @@
+[package]
+name = "cache_friendly"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "cache_friendly.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

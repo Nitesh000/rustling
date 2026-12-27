@@ -1,0 +1,12 @@
+[package]
+name = "raii_guards"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "raii_guards.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

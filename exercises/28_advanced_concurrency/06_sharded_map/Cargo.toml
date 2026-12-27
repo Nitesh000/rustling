@@ -1,0 +1,12 @@
+[package]
+name = "sharded_map"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "sharded_map.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
