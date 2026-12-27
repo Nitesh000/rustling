@@ -1,0 +1,141 @@
+id = "08_traits"
+title = "Traits"
+part = "Core Rust"
+summary = 'Traits describe what a type can do. They let one function work with many types, and they connect your types to `+`, `println!`, `?` and the standard library.'
+
+[[exercise]]
+id = "define_traits"
+dir = "01_define_traits"
+title = "One ability, many types"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["define_traits.rs"]
+concepts = ["trait", "impl Trait for Type", "&impl Trait"]
+docs = ["https://doc.rust-lang.org/book/ch10-02-traits.html"]
+hints = [
+  'Start with `impl Priced for Book { ... }` and write both methods, with exactly the same signatures as in the trait.',
+  'The title belongs to the book, and the method only borrows the book. So return a copy: `self.title.clone()`.',
+  'Started hours means: divide by 60 and round up. Integers have a method for that: `self.minutes.div_ceil(60)`.',
+  'In `receipt_line`, call the methods of the trait: `format!("{}: {}", item.label(), item.price_cents())`.',
+]
+
+[[exercise]]
+id = "default_methods"
+dir = "02_default_methods"
+title = "The default that would not go away"
+kind = "debug"
+mode = "test"
+level = 2
+edit = ["default_methods.rs"]
+concepts = ["default methods", "inherent methods", "overriding"]
+docs = ["https://doc.rust-lang.org/book/ch10-02-traits.html#using-default-implementations", "https://doc.rust-lang.org/reference/items/implementations.html"]
+hints = [
+  '`prepare` is written in the trait. Which `max_chars` can it know about?',
+  'Look at the two kinds of `impl` blocks: `impl Sms` and `impl Channel for Sms`. Do they do the same thing?',
+  'A method in `impl Sms` belongs to the type and has nothing to do with the trait, even if it has the same name.',
+  'Move `max_chars` of `Sms` and `Pager` into their `impl Channel for ...` blocks, and remove `pub` there.',
+]
+
+[[exercise]]
+id = "display_debug"
+dir = "03_display_debug"
+title = "Text for people, text for programmers"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["display_debug.rs"]
+concepts = ["Display", "Debug", "Formatter", "secrets in logs"]
+docs = ["https://doc.rust-lang.org/std/fmt/index.html", "https://doc.rust-lang.org/std/fmt/struct.Formatter.html"]
+hints = [
+  '`{:02}` fills a number with zeros up to two digits. What is `-5 / 100`, and does it still have its sign?',
+  'Work out the sign first, then use `self.0.unsigned_abs()` for the digits. It works for every i64.',
+  'For the width of a table, build the text with `format!` first and end with `f.pad(&text)`. `pad` does what the caller asked for in `{:>10}`.',
+  '''Debug has a helper: `f.debug_struct("Login").field("user", &self.user)`. Add a second field with the value `&"***"`, then `.finish()`.''',
+]
+
+[[exercise]]
+id = "operators"
+dir = "04_operators"
+title = "Teach + and * new types"
+kind = "fix"
+mode = "test"
+level = 2
+edit = ["operators.rs"]
+concepts = ["operator overloading", "Add", "Mul", "AddAssign", "Copy"]
+docs = ["https://doc.rust-lang.org/std/ops/index.html", "https://doc.rust-lang.org/rust-by-example/trait/ops.html"]
+hints = [
+  'You need `Sub`, `AddAssign` and two versions of `Mul`. Import them from `std::ops`.',
+  '`gravity * seconds` is Vec2 times f64: `impl Mul<f64> for Vec2`. The method is `fn mul(self, factor: f64) -> Vec2`.',
+  '`0.5 * v` begins with an f64, so there the trait belongs to f64: `impl Mul<Vec2> for f64`.',
+  '`add_assign` takes `&mut self` and returns nothing. If `a` was moved by `a + a`, look at what `#[derive(Clone, Copy)]` does.',
+]
+
+[[exercise]]
+id = "equality_order"
+dir = "05_equality_order"
+title = "What derive really does"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["equality_order.rs"]
+concepts = ["derive", "Eq and Hash", "Ord and PartialOrd"]
+docs = ["https://doc.rust-lang.org/std/cmp/trait.Ord.html", "https://doc.rust-lang.org/std/hash/trait.Hash.html"]
+hints = [
+  'Go through the rules at the top for each type. What does the derived `Hash` do with "Ada" and "ada"?',
+  'Remove `Hash` from the derive of `Email` and write it by hand: hash the lower case text. You need `use std::hash::{Hash, Hasher};`.',
+  'The method is `fn hash<H: Hasher>(&self, state: &mut H) { self.0.to_ascii_lowercase().hash(state); }`.',
+  'For `Priority` and `Ticket` the derive is fine. Only the order in which variants and fields are written has to change.',
+]
+
+[[exercise]]
+id = "trait_objects"
+dir = "06_trait_objects"
+title = "Different types in one list"
+kind = "fix"
+mode = "test"
+level = 2
+edit = ["trait_objects.rs"]
+concepts = ["dyn Trait", "Box", "dynamic dispatch"]
+docs = ["https://doc.rust-lang.org/book/ch18-02-trait-objects.html", "https://doc.rust-lang.org/reference/types/trait-object.html"]
+hints = [
+  'A trait is not a type, so `Vec<Step>` makes no sense to Rust. `dyn Step` is a type, but Rust does not know its size.',
+  'Every pointer has a known size. Put the steps into boxes: `Vec<Box<dyn Step>>`.',
+  '`find` gives back a reference, and a reference is a pointer already: `Option<&dyn Step>`.',
+  'In `run`, keep a `String` that you replace in every round: `text = step.apply(&text);`.',
+]
+
+[[exercise]]
+id = "conversions"
+dir = "07_conversions"
+title = "From, TryFrom and AsRef"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["conversions.rs"]
+concepts = ["From", "TryFrom", "AsRef", "checking input"]
+docs = ["https://doc.rust-lang.org/std/convert/index.html", "https://doc.rust-lang.org/rust-by-example/conversion/try_from_try_into.html"]
+hints = [
+  '''`text.strip_prefix('#')` gives you the rest of the text, or `None` if there is no `#`.''',
+  'Check all 6 digits before you cut the text into pieces: count them, and use `is_ascii_hexdigit` on every byte. After that `&digits[0..2]` is safe.',
+  'One number from three parts: `red * 65536 + green * 256 + blue`, all as u32. Or use `u32::from_be_bytes([0, red, green, blue])`.',
+  '`count_valid(texts: &[impl AsRef<str>])` takes lists of both kinds. `text.as_ref()` is then the `&str`.',
+]
+
+[[exercise]]
+id = "shape_registry"
+dir = "08_shape_registry"
+title = "A drawing program with plug-ins"
+kind = "project"
+mode = "test"
+level = 3
+edit = ["shape_registry.rs"]
+concepts = ["trait objects", "registry", "function pointers", "Error trait"]
+docs = ["https://doc.rust-lang.org/book/ch18-02-trait-objects.html", "https://doc.rust-lang.org/std/error/trait.Error.html"]
+hints = [
+  'Begin with `Shape` for `Circle` and `Rectangle`, then the error messages. `impl std::error::Error for ShapeError {}` needs no methods.',
+  'NaN is a strange number: `NaN > 0.0` is false, and `NaN <= 0.0` is false too. Ask if a length is good, not if it is bad.',
+  'In `build`, `line.split_whitespace()` gives you the words. The first `next()` is the name, and a `for` loop over the rest gives you the numbers.',
+  '`self.builders.get(name)` is a function in an `Option`. Once you have it out, call it like any other function: `builder(&values)`.',
+  'A builder checks and then builds: `check_lengths(values, 1)?; Ok(Box::new(Circle { radius: values[0] }))`.',
+]

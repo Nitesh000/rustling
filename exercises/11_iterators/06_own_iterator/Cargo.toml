@@ -1,0 +1,12 @@
+[package]
+name = "own_iterator"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "own_iterator.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

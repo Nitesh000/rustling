@@ -1,0 +1,12 @@
+[package]
+name = "boxes"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "boxes.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

@@ -1,0 +1,123 @@
+id = "12_smart_pointers"
+title = "Smart pointers"
+part = "Core Rust"
+summary = 'Box, Rc, RefCell, Weak and Cow: pointers that own, share, watch and copy only when needed. You also learn when exactly a value ends.'
+
+[[exercise]]
+id = "boxes"
+dir = "01_boxes"
+title = "A type that contains itself"
+kind = "fix"
+mode = "test"
+level = 2
+edit = ["boxes.rs"]
+concepts = ["Box", "recursive types", "heap", "checked math"]
+docs = ["https://doc.rust-lang.org/book/ch15-01-box.html", "https://doc.rust-lang.org/std/boxed/index.html"]
+hints = [
+  'The compiler explains the problem and shows the solution: "insert some indirection". It suggests a `Box`.',
+  'Change the three variants, for example to `Add(Box<Expr>, Box<Expr>)`. Then the functions have to make boxes: `Expr::Add(Box::new(left), Box::new(right))`.',
+  '`eval` is a `match` that calls `eval` for the parts: `left.eval()?` gives you a number or returns the error.',
+  '`a.checked_add(b).ok_or(MathError::Overflow)` turns the `Option` into a `Result`. For the division, check if the right side is 0 first.',
+]
+
+[[exercise]]
+id = "shared_rc"
+dir = "02_shared_rc"
+title = "One value, several owners"
+kind = "fix"
+mode = "test"
+level = 2
+edit = ["shared_rc.rs"]
+concepts = ["Rc", "shared ownership", "strong_count", "into_inner"]
+docs = ["https://doc.rust-lang.org/book/ch15-04-rc.html", "https://doc.rust-lang.org/std/rc/struct.Rc.html"]
+hints = [
+  'The field of the shop becomes `catalog: Rc<Catalog>`. You need `use std::rc::Rc;`.',
+  'In `open_shops`, put the catalog into an `Rc` once, before the loop. In the loop, give every shop its `Rc::clone(&catalog)`.',
+  '`Rc::strong_count(&self.catalog)` is the number of owners.',
+  'For `close`, look at the list of functions of `Rc` in the documentation. `Rc::into_inner` returns the value only to the last owner.',
+]
+
+[[exercise]]
+id = "ref_cells"
+dir = "03_ref_cells"
+title = "Borrow rules while the program runs"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["ref_cells.rs"]
+concepts = ["RefCell", "interior mutability", "guards", "BorrowMutError"]
+docs = ["https://doc.rust-lang.org/book/ch15-05-interior-mutability.html", "https://doc.rust-lang.org/std/cell/struct.RefCell.html"]
+hints = [
+  'Run the check. The message of the panic names the line where the second borrow happens. Who still holds the first one?',
+  'In `transfer`, both parameters can point to the same account. Then the function asks for two writers at the same time.',
+  'There is no need to keep a guard in a variable. `from.borrow_mut().cents -= cents;` borrows for one line only.',
+  'In `rate`, the guard from `self.known.borrow()` lives until the end of the whole `match`. Take the number out in a `let` line first, with `.copied()`.',
+]
+
+[[exercise]]
+id = "weak_links"
+dir = "04_weak_links"
+title = "The folder that never goes away"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["weak_links.rs"]
+concepts = ["Weak", "reference cycles", "memory leaks"]
+docs = ["https://doc.rust-lang.org/book/ch15-06-reference-cycles.html", "https://doc.rust-lang.org/std/rc/struct.Weak.html"]
+hints = [
+  'Draw two folders, one inside the other, and an arrow for every `Rc`. Can you see a circle?',
+  'The parent should own the child, and the child should only know its parent. So which of the two fields has to change?',
+  'Use `parent: RefCell<Weak<Folder>>`. `Weak::new()` is an empty link, and `Rc::downgrade(parent)` makes a real one.',
+  '`parent()` becomes `self.parent.borrow().upgrade()`. It returns the `Option<Rc<Folder>>` that you need.',
+]
+
+[[exercise]]
+id = "deref_coercion"
+dir = "05_deref_coercion"
+title = "Your own smart pointer"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["deref_coercion.rs"]
+concepts = ["Deref", "DerefMut", "deref coercion"]
+docs = ["https://doc.rust-lang.org/book/ch15-02-deref.html", "https://doc.rust-lang.org/std/ops/trait.Deref.html"]
+hints = [
+  'Import both traits: `use std::ops::{Deref, DerefMut};`. The first block starts with `impl<T> Deref for Tracked<T>` and has `type Target = T;`.',
+  '`DerefMut` has no `Target` of its own. Its method is `fn deref_mut(&mut self) -> &mut T`.',
+  'Inside `deref_mut`, set `self.changed = true;` and then return `&mut self.value`.',
+  'In `save_if_changed`, `document.clone()` gives you a `String`, because `Tracked` has no `clone` and Rust looks inside. Call `Tracked::mark_saved(document)` at the end.',
+]
+
+[[exercise]]
+id = "drop_order"
+dir = "06_drop_order"
+title = "When does it end?"
+kind = "predict"
+mode = "test"
+level = 2
+edit = ["drop_order.rs"]
+concepts = ["Drop", "scope", "let _", "RAII"]
+docs = ["https://doc.rust-lang.org/reference/destructors.html", "https://doc.rust-lang.org/book/ch15-03-drop.html"]
+hints = [
+  'Go through a puzzle line by line and write down which variable owns what. At the closing brace, go back from the last variable to the first.',
+  'Puzzle 3: `_` is not a variable, so nobody owns that value. It ends in the same line. `_b` is a normal variable.',
+  'Puzzle 4 and 5 look alike. A second `let` makes a second variable, and the first one lives on. An assignment replaces the value, and the old one ends at once.',
+  'Puzzle 6: at the end, only `_b` and `_list` own something. `_list` came last, so it goes first, with its elements from front to back.',
+]
+
+[[exercise]]
+id = "cow_text"
+dir = "07_cow_text"
+title = "Copy only if you must"
+kind = "optimize"
+mode = "test"
+level = 3
+edit = ["cow_text.rs"]
+concepts = ["Cow", "allocations", "borrow or own"]
+docs = ["https://doc.rust-lang.org/std/borrow/enum.Cow.html"]
+hints = [
+  'Look first, copy later: if the text contains nothing to repair, return `Cow::Borrowed(text)` at the start of the function.',
+  '''`contains` takes several characters at once: `text.contains(['&', '<', '>'])`.''',
+  'In `clean`, use a `match` on the result of `single_spaces(text)`. In the case `Cow::Borrowed(text)`, you can return `escape_html(text)` directly.',
+  'In the case `Cow::Owned(text)`, call `escape_html(&text)`. If that is borrowed, nothing had to change, and you can return `Cow::Owned(text)` without a copy.',
+]

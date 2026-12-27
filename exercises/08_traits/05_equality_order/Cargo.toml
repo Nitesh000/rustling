@@ -1,0 +1,12 @@
+[package]
+name = "equality_order"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "equality_order.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

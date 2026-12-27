@@ -1,0 +1,12 @@
+[package]
+name = "shape_registry"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "shape_registry.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

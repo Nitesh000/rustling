@@ -1,0 +1,12 @@
+[package]
+name = "display_debug"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "display_debug.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

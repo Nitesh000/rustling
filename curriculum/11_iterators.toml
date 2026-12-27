@@ -1,0 +1,141 @@
+id = "11_iterators"
+title = "Closures & iterators"
+part = "Core Rust"
+summary = 'Closures are functions that remember values. Iterators process data in small steps that you can combine. Together they replace many loops, and they are just as fast.'
+
+[[exercise]]
+id = "closures"
+dir = "01_closures"
+title = "Functions that remember"
+kind = "fix"
+mode = "test"
+level = 2
+edit = ["closures.rs"]
+concepts = ["closures", "capturing", "move", "sort_by_key"]
+docs = ["https://doc.rust-lang.org/book/ch13-01-closures.html", "https://doc.rust-lang.org/rust-by-example/fn/closures.html"]
+hints = [
+  'A `fn` inside a function does not see `budget`. A closure does: `|price| ...`.',
+  '`retain` gives your closure a reference: `prices.retain(|price| *price <= budget)`.',
+  '`percent` disappears when `make_discount` returns, but the closure still needs it. Put `move` in front of the closure.',
+  'The third one: `prices.sort_by_key(|price| price.abs_diff(target))`.',
+]
+
+[[exercise]]
+id = "closure_kinds"
+dir = "02_closure_kinds"
+title = "Fn, FnMut and FnOnce"
+kind = "fix"
+mode = "test"
+level = 3
+edit = ["closure_kinds.rs"]
+concepts = ["Fn", "FnMut", "FnOnce", "callbacks"]
+docs = ["https://doc.rust-lang.org/book/ch13-01-closures.html", "https://doc.rust-lang.org/std/ops/trait.FnMut.html"]
+hints = [
+  'For each function, count how often it calls the closure: exactly once, or maybe several times?',
+  '`logged` calls it once, so it can accept everything: `FnOnce`.',
+  'The other two call it several times, and the closures in the tests change a counter. That is `FnMut`.',
+  'Calling an `FnMut` may change it, so the parameter must be `mut`: `mut action: impl FnMut() -> Result<T, E>`.',
+]
+
+[[exercise]]
+id = "adapters"
+dir = "03_adapters"
+title = "The order of the steps"
+kind = "debug"
+mode = "test"
+level = 2
+edit = ["adapters.rs"]
+concepts = ["filter", "take", "enumerate", "skip_while", "zip"]
+docs = ["https://doc.rust-lang.org/std/iter/trait.Iterator.html", "https://doc.rust-lang.org/book/ch13-02-iterators.html"]
+hints = [
+  'Read each chain aloud: "take the first n orders, then keep the paid ones". Is that what the comment says?',
+  '`enumerate` counts what reaches it. Which lines are still there at that point?',
+  '`filter` asks for every line. Another adapter skips lines only until the condition is false for the first time: `skip_while`.',
+  '`zip` ends as soon as one side ends. Make the seats endless: `seats.iter().copied().map(Some).chain(std::iter::repeat(None))`. Or use `enumerate` and `seats.get(index)`.',
+]
+
+[[exercise]]
+id = "collecting"
+dir = "04_collecting"
+title = "One method, many results"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["collecting.rs"]
+concepts = ["collect", "Result in collect", "sum of Options", "grouping"]
+docs = ["https://doc.rust-lang.org/std/iter/trait.Iterator.html#method.collect", "https://doc.rust-lang.org/rust-by-example/error/iter_result.html"]
+hints = [
+  '''`text.split(',')` gives you the parts, and `trim` removes the spaces. `parse` returns a `Result`, and `collect` turns many of them into one.''',
+  'For `sort_out`, a `for` loop with two vectors and a `match` on `part.parse()` is a good solution.',
+  '`prices.get(item)` is an `Option<&u32>`, and `.copied()` makes it an `Option<u32>`. An iterator of those has a `sum()` that is an `Option<u32>` as well.',
+  'To group, use a loop and the entry API: `cities.entry(city).or_default().push(name)`.',
+]
+
+[[exercise]]
+id = "folding"
+dir = "05_folding"
+title = "Many values become one"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["folding.rs"]
+concepts = ["fold", "try_fold", "reduce", "accumulator"]
+docs = ["https://doc.rust-lang.org/std/iter/trait.Iterator.html#method.fold", "https://doc.rust-lang.org/std/iter/trait.Iterator.html#method.try_fold"]
+hints = [
+  '`a.checked_add(b)` returns `None` if the sum is too big. That fits together with `try_fold`, which stops at `None`.',
+  '`f64::min` and `f64::max` take two numbers and return one. `celsius.iter().copied().reduce(f64::min)` uses that for a whole list.',
+  'For the streak, remember two numbers in a tuple: the best streak so far and the current one. A day without training sets the current one to 0.',
+  '`lowest_balance` is similar: start with `(start, start)` for the lowest and the current balance.',
+]
+
+[[exercise]]
+id = "own_iterator"
+dir = "06_own_iterator"
+title = "Your type in a for loop"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["own_iterator.rs"]
+concepts = ["Iterator", "IntoIterator", "exponential backoff"]
+docs = ["https://doc.rust-lang.org/std/iter/index.html#implementing-iterator", "https://doc.rust-lang.org/std/iter/trait.IntoIterator.html"]
+hints = [
+  '`next` does three things: stop if `retries` is 0, remember the delay to return, and prepare the state for the next call.',
+  'Limit the delay before you return it: `self.delay.min(self.max)`. For the next one, `saturating_mul(2)` can never overflow.',
+  '`IntoIterator` needs two types and a method: `type Item = String;`, `type IntoIter = std::vec::IntoIter<String>;` and `fn into_iter(self) -> Self::IntoIter`.',
+  '''The borrowing version starts with `impl<'a> IntoIterator for &'a Playlist`. Its `Item` is `&'a String`, and its body is `self.songs.iter()`.''',
+]
+
+[[exercise]]
+id = "lazy_quiz"
+dir = "07_lazy_quiz"
+title = "Who does the work, and when?"
+kind = "predict"
+mode = "test"
+level = 2
+edit = ["lazy_quiz.rs"]
+concepts = ["laziness", "short-circuiting", "by_ref"]
+docs = ["https://doc.rust-lang.org/std/iter/index.html#laziness"]
+hints = [
+  'Start at the end of the chain. The consumer asks the step before it, which asks the step before it, and so on.',
+  'Puzzle 2: go through 1, 2, 3 and so on. After which number does `take(2)` have enough?',
+  'Puzzle 3: the filter sees every number, but only 1 and 3 go on to the map, and they go on at once.',
+  'Puzzle 5: for the third pair, `zip` first takes ticket 3 and then finds no name. Where is ticket 3 now?',
+]
+
+[[exercise]]
+id = "sales_report"
+dir = "08_sales_report"
+title = "From raw lines to a report"
+kind = "project"
+mode = "test"
+level = 3
+edit = ["sales_report.rs"]
+concepts = ["iterator chains", "grouping", "sorting with Reverse", "borrowed data"]
+docs = ["https://doc.rust-lang.org/std/iter/trait.Iterator.html", "https://doc.rust-lang.org/std/cmp/struct.Reverse.html"]
+hints = [
+  'Write a helper `parse_line` first. It takes one line and returns an `Option` with the sale. In there you can use `?` and forget about line numbers.',
+  'Number the lines before you skip any: `(1..).zip(csv.lines()).skip(1)`. At the end, `collect` into a `Result`.',
+  '`let [day, product, quantity, cents] = fields[..] else { return None };` fits only if there are exactly four fields in the vector.',
+  'Sort by two things with a tuple as the key: `(Reverse(revenue), name)`. `Reverse` is in `std::cmp`.',
+  'Money with two digits: `format!("{}.{:02}", cents / 100, cents % 100)`.',
+]

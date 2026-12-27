@@ -1,0 +1,12 @@
+[package]
+name = "closure_kinds"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "closure_kinds.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

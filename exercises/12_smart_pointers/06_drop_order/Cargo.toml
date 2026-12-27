@@ -1,0 +1,12 @@
+[package]
+name = "drop_order"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "drop_order.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

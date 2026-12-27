@@ -1,0 +1,12 @@
+[package]
+name = "typed_cache"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "typed_cache.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

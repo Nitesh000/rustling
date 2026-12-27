@@ -1,0 +1,12 @@
+[package]
+name = "sales_report"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "sales_report.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

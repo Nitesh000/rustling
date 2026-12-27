@@ -1,0 +1,12 @@
+[package]
+name = "deref_coercion"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "deref_coercion.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

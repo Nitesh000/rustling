@@ -1,0 +1,12 @@
+[package]
+name = "define_traits"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "define_traits.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

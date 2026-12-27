@@ -1,0 +1,107 @@
+id = "09_generics"
+title = "Generics"
+part = "Core Rust"
+summary = 'Write code once and use it for many types, without losing speed or safety. Types can also carry numbers and units, so that mistakes no longer compile.'
+
+[[exercise]]
+id = "generic_functions"
+dir = "01_generic_functions"
+title = "Write it once"
+kind = "refactor"
+mode = "test"
+level = 2
+edit = ["generic_functions.rs"]
+concepts = ["generic functions", "type parameters", "duplicate code"]
+docs = ["https://doc.rust-lang.org/book/ch10-01-syntax.html", "https://doc.rust-lang.org/rust-by-example/generics/gen_fn.html"]
+hints = [
+  'Write `<T>` behind the name of the function, and use `T` where the copies have `u32` and `String`.',
+  'The two copies are not equal. What do they do with a page behind the end? Keep the better one.',
+  '`pub fn page<T>(items: &[T], number: usize, size: usize) -> &[T]`',
+  'If Rust asks for `Clone` in `last_or`, you are copying the element. `pop` moves it out of the list.',
+]
+
+[[exercise]]
+id = "trait_bounds"
+dir = "02_trait_bounds"
+title = "What must T be able to do?"
+kind = "fix"
+mode = "test"
+level = 2
+edit = ["trait_bounds.rs"]
+concepts = ["trait bounds", "where", "PartialOrd", "Hash + Eq"]
+docs = ["https://doc.rust-lang.org/book/ch10-02-traits.html#trait-bound-syntax", "https://doc.rust-lang.org/rust-by-example/generics/bounds.html"]
+hints = [
+  'The compiler names the missing trait in most errors, often with a line that starts with "consider". It sometimes suggests more than you need.',
+  '`>` needs `PartialOrd`. `{}` needs `Display`. The key of a `HashMap` needs `Eq + Hash`.',
+  '`Display` is in `std::fmt`, and `Hash` is in `std::hash`.',
+  '`into_value` must stay without conditions. Put `report` into a second block: `impl<T: PartialOrd + Display> Reading<T> { ... }`.',
+]
+
+[[exercise]]
+id = "associated_types"
+dir = "03_associated_types"
+title = "The implementation picks the type"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["associated_types.rs"]
+concepts = ["associated types", "D::Item", "generic errors"]
+docs = ["https://doc.rust-lang.org/book/ch20-02-advanced-traits.html", "https://doc.rust-lang.org/reference/items/associated-items.html#associated-types"]
+hints = [
+  'Copy the `impl` for `Numbers` and change it. For `Pairs`, `Item` is `(String, String)` and `Error` is `NoSeparator`.',
+  '`line.split_once(self.separator)` cuts at the first separator and gives you an `Option` with both parts.',
+  'The signature: `pub fn decode_lines<D: Decoder>(decoder: &D, text: &str) -> Result<Vec<D::Item>, LineError<D::Error>>`.',
+  'Use `text.lines().enumerate()` for the numbers. Skip empty lines with `continue`, so that they still count.',
+]
+
+[[exercise]]
+id = "const_generics"
+dir = "04_const_generics"
+title = "Numbers in types"
+kind = "refactor"
+mode = "test"
+level = 3
+edit = ["const_generics.rs"]
+concepts = ["const generics", "arrays", "compile-time checks"]
+docs = ["https://doc.rust-lang.org/reference/items/generics.html#const-generics", "https://doc.rust-lang.org/rust-by-example/generics.html"]
+hints = [
+  'Start with the struct: `cells: [[i64; COLS]; ROWS]`. The inner array is one row, so its length is the number of columns.',
+  'A block for it begins with `impl<const ROWS: usize, const COLS: usize> Matrix<ROWS, COLS>`. `transpose` returns `Matrix<COLS, ROWS>`.',
+  '`identity` needs a block of its own with one number: `impl<const N: usize> Matrix<N, N>`.',
+  'The multiplication has three numbers: `impl<const ROWS: usize, const INNER: usize, const COLS: usize> Mul<Matrix<INNER, COLS>> for Matrix<ROWS, INNER>`.',
+]
+
+[[exercise]]
+id = "phantom_units"
+dir = "05_phantom_units"
+title = "Meters are not feet"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["phantom_units.rs"]
+concepts = ["PhantomData", "associated constants", "derive and bounds"]
+docs = ["https://doc.rust-lang.org/std/marker/struct.PhantomData.html", "https://doc.rust-lang.org/rust-by-example/generics/phantom.html", "https://doc.rust-lang.org/std/marker/trait.Copy.html"]
+hints = [
+  'The `impl` of `Add` has two units, `U` and `V`. How many should there be if both sides must have the same one?',
+  'To convert, go through meters: multiply by `U::IN_METERS`, then divide by `V::IN_METERS`.',
+  '`#[derive(Clone, Copy)]` on `Length<U>` means "Length can be copied if U can be copied". `Miles` in the tests can not, and it should not have to.',
+  'Remove the derive and write `impl<U> Copy for Length<U> {}` and `impl<U> Clone for Length<U>` by hand. `clone` can just return `*self`.',
+]
+
+[[exercise]]
+id = "typed_cache"
+dir = "06_typed_cache"
+title = "A cache for every source"
+kind = "project"
+mode = "test"
+level = 3
+edit = ["typed_cache.rs"]
+concepts = ["LRU cache", "associated types", "const generics", "borrow checker"]
+docs = ["https://doc.rust-lang.org/std/collections/struct.HashMap.html", "https://doc.rust-lang.org/reference/items/generics.html"]
+hints = [
+  'Begin without a limit: if the key is missing, load the value and insert it. Then return the value from the map.',
+  'If the borrow checker complains, you probably return a reference early. Ask `contains_key` first, and borrow the entry only once, at the very end.',
+  'Every `get` adds 1 to `clock` and stores the result in the `last_used` of the entry. A hit does that too.',
+  'To make room, go through all entries and remember the key with the smallest `last_used`. Clone that key before you call `remove`.',
+  'Load the value before you make room: `let value = self.source.load(key)?;`. If there is none, nothing has been thrown away yet.',
+]

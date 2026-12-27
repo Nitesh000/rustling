@@ -1,0 +1,12 @@
+[package]
+name = "cow_text"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "cow_text.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

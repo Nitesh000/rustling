@@ -1,0 +1,12 @@
+[package]
+name = "lazy_quiz"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "lazy_quiz.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

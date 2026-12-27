@@ -1,0 +1,12 @@
+[package]
+name = "weak_links"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "weak_links.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

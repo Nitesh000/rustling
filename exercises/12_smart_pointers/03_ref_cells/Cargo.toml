@@ -1,0 +1,12 @@
+[package]
+name = "ref_cells"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "ref_cells.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
