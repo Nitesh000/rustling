@@ -1,0 +1,12 @@
+[package]
+name = "sagas"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "sagas.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

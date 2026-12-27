@@ -1,0 +1,15 @@
+[package]
+name = "bulkheads"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "bulkheads.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+tokio.workspace = true

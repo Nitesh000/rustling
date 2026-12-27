@@ -1,0 +1,12 @@
+[package]
+name = "quorums"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "quorums.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

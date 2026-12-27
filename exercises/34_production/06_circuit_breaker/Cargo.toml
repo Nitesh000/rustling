@@ -1,0 +1,12 @@
+[package]
+name = "circuit_breaker"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "circuit_breaker.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

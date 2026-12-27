@@ -1,0 +1,16 @@
+[package]
+name = "retries_backoff"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "retries_backoff.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+rand.workspace = true
+tokio.workspace = true

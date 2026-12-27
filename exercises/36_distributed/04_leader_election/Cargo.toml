@@ -1,0 +1,12 @@
+[package]
+name = "leader_election"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "leader_election.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

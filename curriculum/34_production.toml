@@ -1,0 +1,177 @@
+id = "34_production"
+title = "Production readiness"
+part = "Industry expert"
+summary = 'What separates a program that works on your machine from a service that people can operate: logs, metrics, health checks, limits, retries and clean shutdowns.'
+
+[[exercise]]
+id = "structured_logging"
+dir = "01_structured_logging"
+title = "Logs a machine can read"
+edit = ["structured_logging.rs"]
+kind = "fix"
+mode = "test"
+level = 3
+concepts = ["tracing", "structured fields", "spans", "log levels", "sensitive data"]
+docs = ["https://docs.rs/tracing/latest/tracing/", "https://docs.rs/tracing/latest/tracing/struct.Span.html"]
+hints = [
+  'Fields come before the message: `info!(payment_id = %id, "payment accepted")`. `%` uses `Display`, `?` uses `Debug`, and plain numbers need neither.',
+  'Create the span first and enter it for the whole function: `let _guard = info_span!("pay", request_id, order_id = order.id).entered();`. With `let _ = ...` the span would end at once.',
+  '`{card:?}` prints everything in the struct. Log only the last four digits, and write `Debug` for `Card` by hand, so that the next `{:?}` can not leak either.',
+  'Match on the error: `Err(e @ GatewayError::Declined) => warn!(error = %e, "payment failed")`, and `error!` for the other one.',
+]
+
+[[exercise]]
+id = "prometheus_metrics"
+dir = "02_prometheus_metrics"
+title = "Metrics that don't lie"
+edit = ["prometheus_metrics.rs"]
+kind = "debug"
+mode = "test"
+level = 3
+concepts = ["Prometheus", "counters", "gauges", "histograms", "label cardinality", "Drop guards"]
+docs = ["https://docs.rs/prometheus/latest/prometheus/", "https://prometheus.io/docs/practices/naming/"]
+hints = [
+  'Look at the exported text in the failure message. Which label gets a new value for every user? Which number is a thousand times too big?',
+  'The `?` leaves `observe` before the rest runs. Keep the result in a variable, record the numbers, and return it at the end.',
+  'A panic also leaves the function early. A small struct that holds a reference to the gauge and calls `dec()` in its `Drop` runs on every way out.',
+  '`Duration::as_secs_f64()` gives seconds. For the label use `req.route`, and for a handler that failed use the status "500".',
+]
+
+[[exercise]]
+id = "health_checks"
+dir = "03_health_checks"
+title = "Alive or ready?"
+edit = ["health_checks.rs"]
+kind = "complete"
+mode = "test"
+level = 3
+concepts = ["liveness", "readiness", "timeouts", "axum", "Kubernetes"]
+docs = ["https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/", "https://docs.rs/tokio/latest/tokio/time/fn.timeout.html"]
+hints = [
+  'Liveness answers one question: does this process still react? It needs no checks at all. If it asked the database, a database outage would restart every server.',
+  'Build one future per check: `async move { (check, tokio::time::timeout(limit, (check.run)()).await) }`, and run them together with `futures::future::join_all`.',
+  '`timeout` gives a `Result` around the result: `Ok(Ok(()))` is fine, `Ok(Err(message))` is a failed check, `Err(_)` is a timeout.',
+  'A handler can return `(StatusCode, Json<Value>)`. Not ready if a required check failed, or if the phase is not `Running`.',
+]
+
+[[exercise]]
+id = "graceful_shutdown"
+dir = "04_graceful_shutdown"
+title = "Stop without losing work"
+edit = ["graceful_shutdown.rs"]
+kind = "complete"
+mode = "test"
+level = 4
+concepts = ["graceful shutdown", "CancellationToken", "JoinSet", "select!", "deadlines"]
+docs = ["https://tokio.rs/tokio/topics/shutdown", "https://docs.rs/tokio/latest/tokio/task/struct.JoinSet.html"]
+hints = [
+  'Think in two phases. Phase 1 is a loop with `tokio::select!` over three things: the shutdown signal, the next job, and the next finished task. Phase 2 cleans up.',
+  'Loop `while open || !running.is_empty()`. Guard the branches: `job = jobs.recv(), if open` and `Some(done) = running.join_next(), if !running.is_empty()`. When `recv` returns `None`, set `open` to false.',
+  'In phase 2 first call `jobs.close()`, then empty the channel with `recv` until it returns `None`. Those jobs are the unstarted ones.',
+  'Compute the deadline once: `Instant::now() + grace`. Then `while let Ok(Some(done)) = timeout_at(deadline, running.join_next()).await`. What is left in the set is aborted: count it and call `running.shutdown().await`.',
+]
+
+[[exercise]]
+id = "retries_backoff"
+dir = "05_retries_backoff"
+title = "Retry without making it worse"
+edit = ["retries_backoff.rs"]
+kind = "complete"
+mode = "test"
+level = 3
+concepts = ["retries", "exponential backoff", "jitter", "transient errors", "time budget"]
+docs = ["https://docs.rs/tokio/latest/tokio/time/fn.sleep.html", "https://docs.rs/rand/latest/rand/trait.RngExt.html"]
+hints = [
+  '`2_u32.checked_pow(n)` and `Duration::checked_mul` return `None` when the number gets too big. In both cases the answer is `cap`.',
+  'Full jitter: `rng.random_range(Duration::ZERO..=self.ceiling(retry))`. The trait `RngExt` has to be imported.',
+  'In `retry`, use a loop that counts the retries. `match op().await`: `Ok` and `Permanent` return at once, the other two choose a delay.',
+  'Before you sleep, check two things: was this the last allowed attempt, and is `start.elapsed() + delay > policy.budget`? In both cases return the error you have.',
+]
+
+[[exercise]]
+id = "circuit_breaker"
+dir = "06_circuit_breaker"
+title = "Test the circuit breaker"
+edit = ["tests.rs"]
+kind = "write tests"
+mode = "mutate"
+target = "circuit_breaker.rs"
+level = 3
+concepts = ["circuit breaker", "state machines", "injected time", "edge cases"]
+docs = ["https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker", "https://doc.rust-lang.org/book/ch11-01-writing-tests.html"]
+hints = [
+  'Draw the three states and all arrows between them. Every arrow needs a test, and every place where nothing should happen needs one too.',
+  'Check both sides of each edge: two failures and three failures, 9.999 seconds and 10 seconds.',
+  '"In a row" matters: fail, fail, succeed, fail, fail must leave it closed. After a successful probe the count starts at zero as well.',
+  'Half open: the first `allow` is true, a second one before the result is false. If the probe fails, the 10 seconds start again at that moment, not at the first opening.',
+  'A slow call may have started before the breaker opened, and its result arrives later. Record a success while it is open: nothing may change.',
+]
+
+[[exercise]]
+id = "secrets_config"
+dir = "07_secrets_config"
+title = "Keep secrets secret"
+edit = ["secrets_config.rs"]
+kind = "fix"
+mode = "test"
+level = 3
+concepts = ["configuration", "secrecy", "SecretString", "fail fast", "Debug"]
+docs = ["https://docs.rs/secrecy/latest/secrecy/", "https://12factor.net/config"]
+hints = [
+  'Look for every way a secret can leave the program: `{:?}` of the config, and also the error messages.',
+  '`SecretString::from(text)` wraps a string. Its `Debug` prints no content, so `#[derive(Debug)]` on `Config` is safe again. Read it with `expose_secret()`, for which you import `ExposeSecret`.',
+  'Collect problems: start with `let mut problems = Vec::new();`, push a message for each one, and build the `Config` only if the list is empty.',
+  'A helper such as `fn secret(get: &impl Fn(&str) -> Option<String>, name: &str) -> Result<SecretString, String>` does the work for both secrets: first `NAME`, then the file named by `NAME_FILE`, else an error.',
+  'Editors and `echo` put a line break at the end of a file. `trim_end()` removes it.',
+]
+
+[[exercise]]
+id = "bulkheads"
+dir = "08_bulkheads"
+title = "One slow neighbour"
+edit = ["bulkheads.rs"]
+kind = "debug"
+mode = "test"
+level = 3
+concepts = ["bulkheads", "Semaphore", "load shedding", "timeouts"]
+docs = ["https://docs.rs/tokio/latest/tokio/sync/struct.Semaphore.html", "https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead"]
+hints = [
+  'What do the calls to "payments" wait for while "recommendations" hangs?',
+  'Keep one semaphore per dependency: a `HashMap` from the name to a `Semaphore`, where each has its own limit.',
+  '`tokio::time::timeout(self.max_wait, semaphore.acquire())` limits the wait. When it runs out, return `Rejected::Full`.',
+  'The permit must live until the call is done: `let _permit = ...`. With `let _ = ...` it is given back at once, and there is no limit at all.',
+]
+
+[[exercise]]
+id = "idempotency_keys"
+dir = "09_idempotency_keys"
+title = "Charged twice"
+edit = ["idempotency_keys.rs"]
+kind = "debug"
+mode = "test"
+level = 4
+concepts = ["idempotency", "check-then-act races", "OnceCell", "async locks"]
+docs = ["https://docs.rs/tokio/latest/tokio/sync/struct.OnceCell.html", "https://docs.stripe.com/api/idempotent_requests"]
+hints = [
+  'Two requests with the same key arrive 10 ms apart, and the bank needs one second. What does the second one find in the map?',
+  'The entry must exist before the money moves. But do not hold one lock for the whole map while you wait for the bank: then all customers wait for each other.',
+  'Store one cell per key: `HashMap<String, Entry>` with `struct Entry { cents: u64, receipt: Arc<OnceCell<String>> }`. Lock the map, get or insert the entry, clone the `Arc`, unlock.',
+  '`cell.get_or_try_init(|| self.bank.charge(cents)).await` runs one attempt at a time. Everybody else waits for its value. After an error or a cancelled attempt the cell stays empty, and the next caller tries again.',
+]
+
+[[exercise]]
+id = "feature_flags"
+dir = "10_feature_flags"
+title = "Project: feature flags"
+edit = ["feature_flags.rs"]
+kind = "project"
+mode = "test"
+level = 4
+concepts = ["feature flags", "gradual rollout", "stable hashing", "kill switch", "hot reload"]
+docs = ["https://docs.rs/toml/latest/toml/", "https://docs.rs/sha2/latest/sha2/", "https://martinfowler.com/articles/feature-toggles.html"]
+hints = [
+  '`#[serde(deny_unknown_fields)]` on `Flag` catches typos in names, and `#[serde(default)]` fills in what is missing. `Flags` is a `HashMap<String, Flag>`, so `toml::from_str` can read the whole file.',
+  'The bucket: `Sha256::digest(format!("{flag}:{user}"))`, then the first four bytes with `u32::from_be_bytes`, then `% 100`. The standard hasher is not an option: its result may change with a new Rust version.',
+  'The user is in the rollout if `bucket < rollout`. With `<=`, 0 % would still reach one bucket.',
+  'Store `RwLock<Arc<Flags>>` in `FlagStore`. `snapshot` clones the `Arc`. `reload` parses first and locks only to swap the pointer, so a broken file changes nothing.',
+]

@@ -1,0 +1,16 @@
+[package]
+name = "graceful_shutdown"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "graceful_shutdown.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+tokio.workspace = true
+tokio-util.workspace = true

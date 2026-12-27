@@ -1,0 +1,18 @@
+[package]
+name = "secrets_config"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "secrets_config.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+secrecy.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

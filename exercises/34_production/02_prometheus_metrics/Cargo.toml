@@ -1,0 +1,15 @@
+[package]
+name = "prometheus_metrics"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "prometheus_metrics.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+prometheus.workspace = true

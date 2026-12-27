@@ -1,0 +1,142 @@
+id = "36_distributed"
+title = "Distributed systems"
+part = "Industry expert"
+summary = 'Several machines that must agree while messages get lost, clocks differ and processes crash. Every exercise runs as a simulation inside one process, so every failure can be repeated.'
+
+[[exercise]]
+id = "consistent_hashing"
+dir = "01_consistent_hashing"
+title = "A cache cluster that can grow"
+edit = ["consistent_hashing.rs"]
+kind = "fix"
+mode = "test"
+level = 3
+concepts = ["consistent hashing", "virtual nodes", "BTreeMap ranges", "replicas"]
+docs = ["https://doc.rust-lang.org/std/collections/struct.BTreeMap.html#method.range", "https://en.wikipedia.org/wiki/Consistent_hashing"]
+hints = [
+  'Keep the ring as `BTreeMap<u64, String>`, from a position to a node name. `add` inserts `points` positions: `hash(&format!("{node}#{i}"))` for every i.',
+  '`ring.range(hash(key)..)` walks from the key to the end of the ring. `.chain(self.ring.range(..hash(key)))` continues at the start, so the ring is closed.',
+  '`node_for` is the first node of that walk. `nodes_for` takes the walk and skips every node it already has.',
+  '`remove` is one line with `retain`.',
+]
+
+[[exercise]]
+id = "logical_clocks"
+dir = "02_logical_clocks"
+title = "What happened first?"
+edit = ["logical_clocks.rs"]
+kind = "complete"
+mode = "test"
+level = 4
+concepts = ["Lamport clocks", "vector clocks", "happened before", "concurrent writes", "PartialOrd"]
+docs = ["https://en.wikipedia.org/wiki/Vector_clock", "https://doc.rust-lang.org/std/cmp/trait.PartialOrd.html"]
+hints = [
+  'Lamport: `tick` adds one and returns the new time. `receive` first takes the bigger one of both times, and then ticks.',
+  'A node that is missing in a vector clock has the count 0. So `{a: 1}` and `{a: 1, b: 0}` mean the same, and a comparison has to look at the nodes of both sides.',
+  '`a` is less or equal to `b` if no node has a bigger count in `a`. Compute this in both directions: `match (a_le_b, b_le_a)`. If both are false, the answer is `None`: concurrent.',
+  '`put`: if an existing version is greater than or equal to the new one, the new one is old news. Otherwise remove all versions that are less, and push the new one.',
+]
+
+[[exercise]]
+id = "quorums"
+dir = "03_quorums"
+title = "How many copies are enough?"
+edit = ["quorums.rs"]
+kind = "predict"
+mode = "test"
+level = 3
+concepts = ["quorums", "majority", "replication", "network partitions"]
+docs = ["https://en.wikipedia.org/wiki/Quorum_(distributed_computing)"]
+hints = [
+  'Draw N circles. Mark W of them on the left side for the write and R on the right side for the read. Is there always a circle with both marks?',
+  'The two groups must overlap if W + R is bigger than N. Two writes must overlap if W + W is bigger than N.',
+  'A majority of N is N / 2 + 1, rounded down. The nodes that may fail are the rest: N minus the majority. Try it for 5 and for 6.',
+  'A failed write is not undone. It is still on the one node that it reached. A read of two nodes may or may not ask this one.',
+]
+
+[[exercise]]
+id = "leader_election"
+dir = "04_leader_election"
+title = "Two leaders at once"
+edit = ["leader_election.rs"]
+kind = "debug"
+mode = "test"
+level = 4
+concepts = ["leader election", "leases", "fencing tokens", "process pauses", "clock drift"]
+docs = ["https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html", "https://doc.rust-lang.org/std/time/struct.Duration.html"]
+hints = [
+  'There is one mistake in each of the three parts: the lock service, the node and the storage. Go through the failing tests one at a time.',
+  'Renewing: the service must check that the lease with this token is still the current one, and that it has not run out. A node that comes back too late has to acquire a new one.',
+  'The lease starts when the service handles the request. The node does not know that moment, only that it was not before `sent_at`. To be safe it has to count from there.',
+  'No check in the node can help if it is paused right after the check. Only the storage can stop the old leader: remember the highest token seen, and refuse every smaller one.',
+]
+
+[[exercise]]
+id = "gossip"
+dir = "05_gossip"
+title = "Who is alive? Ask a neighbour"
+edit = ["gossip.rs"]
+kind = "complete"
+mode = "test"
+level = 4
+concepts = ["gossip", "failure detection", "heartbeats", "cluster membership", "simulation"]
+docs = ["https://en.wikipedia.org/wiki/Gossip_protocol", "https://docs.rs/rand/latest/rand/seq/trait.IteratorRandom.html"]
+hints = [
+  '`Version` is ordered: first by `generation`, then by `beat`, because `derive(PartialOrd)` compares the fields from top to bottom. So `incoming > known` is all you need.',
+  'In `merge`, `seen_at` becomes the local `now`, and only when the version is really newer. The same old number again is no sign of life.',
+  'Nobody can tell a node something new about itself: skip the own name in `merge`, and always count yourself as alive.',
+  '`pick_peers` takes the names of all known nodes and all seeds, without itself and without doubles (a `BTreeSet`), and then `sample(rng, count)` from `rand::seq::IteratorRandom`. Dead nodes stay in: how else would two halves of a broken network find each other again?',
+]
+
+[[exercise]]
+id = "sagas"
+dir = "06_sagas"
+title = "Undo across services"
+edit = ["sagas.rs"]
+kind = "complete"
+mode = "test"
+level = 5
+concepts = ["sagas", "compensation", "crash recovery", "write-ahead decisions", "idempotency"]
+docs = ["https://microservices.io/patterns/data/saga.html", "https://learn.microsoft.com/en-us/azure/architecture/patterns/saga"]
+hints = [
+  'Start by reading the log into a few variables: which steps are done, which are undone, and was there a decision to go back? Then go on from there. A new saga is the case with an empty log.',
+  'Going forward: for each step that is not done, call `execute`. `Ok`: append `Done`. `Refused`: append `GoBack` with `unclear: false`. `Timeout`: try again up to `MAX_TRIES`, then append `GoBack` with `unclear: true`.',
+  'Going back: the steps to undo are the done ones, plus the step in `GoBack` if it is unclear. In reverse order, without those that have an `Undone` in the log. Call `undo` until it returns true, then append `Undone`.',
+  'The decision to go back must be in the log before the first `undo`. If not, a restart after a crash would go forward again, with steps that are already undone.',
+  'After a crash the log can miss the last `Done`, although the step has happened. Just execute it again: the services recognize the saga id. This is why every step has to be idempotent.',
+]
+
+[[exercise]]
+id = "transactional_outbox"
+dir = "07_transactional_outbox"
+title = "The order nobody heard of"
+edit = ["transactional_outbox.rs"]
+kind = "debug"
+mode = "test"
+level = 4
+concepts = ["transactional outbox", "dual writes", "at-least-once delivery", "idempotent consumers", "transactions"]
+docs = ["https://microservices.io/patterns/data/transactional-outbox.html", "https://docs.rs/rusqlite/latest/rusqlite/struct.Transaction.html"]
+hints = [
+  '`place_order` must not talk to the broker at all. It writes the order and the message (into the table `outbox`) in one transaction: `let tx = conn.transaction()?; ... tx.commit()?`.',
+  '`relay` reads the rows with `sent = 0`, ordered by `id`. For each: publish, and only after that set `sent = 1`. At the first error return, or else later messages would overtake.',
+  'If the relay dies between publish and update, the message goes out again. That is fine, but the consumer has to notice it: `INSERT OR IGNORE INTO inbox` returns 0 changed rows for a known id.',
+  'The insert into `inbox` and the change of `stock` belong into one transaction. If the change fails, the message must not count as handled.',
+]
+
+[[exercise]]
+id = "crdts"
+dir = "08_crdts"
+title = "Project: a cart that merges itself"
+edit = ["crdts.rs"]
+kind = "project"
+mode = "test"
+level = 5
+concepts = ["CRDTs", "eventual consistency", "PN counter", "OR-set", "last writer wins"]
+docs = ["https://en.wikipedia.org/wiki/Conflict-free_replicated_data_type", "https://doc.rust-lang.org/std/collections/struct.BTreeMap.html"]
+hints = [
+  'The counter keeps one pair (plus, minus) per replica. Each replica changes only its own pair, and the numbers only grow. So merging takes the maximum of each number, never the sum.',
+  'For the register compare `(time, replica)` as a pair, and replace only if the other one is bigger. If you compare only the time, two replicas with the same time never agree.',
+  'The set gives each `add` a new tag. `remove` moves the tags that it can see to `removed`. A tag added elsewhere at the same time is not among them, so it survives: add wins.',
+  '`OrSet::merge`: unite `removed`, unite the tags of each element, then throw away all removed tags and all elements without a tag.',
+  'A tag must never be used twice, also not after its element was removed. `next_tag`: the highest number of this replica, in live and removed tags, plus one.',
+]

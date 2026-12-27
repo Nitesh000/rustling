@@ -1,0 +1,18 @@
+[package]
+name = "idempotency_keys"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "idempotency_keys.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+tokio.workspace = true
+
+[dev-dependencies]
+futures.workspace = true
