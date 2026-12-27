@@ -16,7 +16,6 @@ publish = false
 anyhow = "1"
 bytes = "1"
 chrono = { version = "0.4", features = ["serde"] }
-indexmap = { version = "2", features = ["serde"] }
 itertools = "0.16"
 rand = "0.10"
 regex = "1"
@@ -36,20 +35,15 @@ tempfile = "3"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json", "fmt"] }
 # Testing
-criterion = { version = "0.8", default-features = false }
 insta = "1"
 mockall = "0.15"
 proptest = { version = "1", default-features = false, features = ["std"] }
 rstest = { version = "0.29", default-features = false }
-trybuild = "1"
 # Concurrency and async
 arc-swap = "1"
-async-trait = "0.1"
 crossbeam = "0.8"
-dashmap = "6"
 futures = "0.3"
 loom = "0.7"
-parking_lot = "0.13"
 pin-project-lite = "0.2"
 rayon = "1"
 tokio = { version = "1", features = ["full", "test-util"] }
@@ -69,7 +63,6 @@ reqwest = { version = "0.13", default-features = false, features = ["json", "str
 secrecy = "0.10"
 tokio-tungstenite = "0.30"
 tower = { version = "0.5", features = ["full"] }
-tower-http = { version = "0.7", features = ["trace", "timeout", "cors", "limit", "request-id", "compression-gzip", "catch-panic", "util"] }
 validator = { version = "0.21", features = ["derive"] }
 wiremock = "0.6"
 # gRPC (protox compiles .proto files without needing protoc)
@@ -90,15 +83,12 @@ sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio",
 # Performance and low level
 bumpalo = { version = "3", features = ["collections"] }
 memchr = "2"
-rustc-hash = "2"
 smallvec = "1"
 # Parsing and binary formats
 nom = "8"
 postcard = { version = "1", features = ["use-std"] }
-winnow = "1"
 # Production
 crc32fast = "1"
-metrics = "0.25"
 opentelemetry = "0.33"
 opentelemetry_sdk = { version = "0.33", features = ["testing"] }
 prometheus = { version = "0.14", default-features = false }

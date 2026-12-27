@@ -1,0 +1,30 @@
+name: Mistake in an exercise
+description: Something is wrong, confusing or doesn't work on your computer
+labels: [mistake]
+body:
+  - type: input
+    id: exercise
+    attributes:
+      label: Which exercise?
+      placeholder: vectors1
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong?
+      description: What did you expect, and what happened instead? A confusing sentence or hint counts too.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: If something fails, paste what `cargo run -- check --raw <exercise>` prints. Please don't paste a full solution.
+      render: text
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Your setup
+      description: Paste what `cargo run -- doctor` prints.
+      render: text

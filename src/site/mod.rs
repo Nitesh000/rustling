@@ -55,9 +55,9 @@ const KINDS: [(&str, &str); 8] = [
 const CRATES: [(&str, &[&str]); 9] = [
     (
         "Async and concurrency",
-        &["tokio", "tokio-util", "futures", "rayon", "crossbeam", "dashmap", "arc-swap", "loom"],
+        &["tokio", "tokio-util", "futures", "rayon", "crossbeam", "arc-swap", "loom"],
     ),
-    ("Web services", &["axum", "tower", "tower-http", "reqwest", "tokio-tungstenite", "wiremock"]),
+    ("Web services", &["axum", "tower", "reqwest", "tokio-tungstenite", "wiremock"]),
     ("Security", &["argon2", "jsonwebtoken", "validator", "governor", "secrecy"]),
     ("Databases and caches", &["sqlx", "diesel", "sea-orm", "rusqlite", "redis", "moka", "redb"]),
     ("gRPC and data formats", &["serde", "serde_json", "tonic", "prost", "postcard", "nom"]),
@@ -66,8 +66,8 @@ const CRATES: [(&str, &[&str]); 9] = [
         &["anyhow", "thiserror", "chrono", "uuid", "regex", "itertools", "rust_decimal", "rand"],
     ),
     ("Command line and logging", &["clap", "figment", "ratatui", "tracing", "tracing-subscriber"]),
-    ("Testing", &["rstest", "proptest", "mockall", "insta", "assert_cmd", "criterion"]),
-    ("Macros and production", &["syn", "quote", "metrics", "prometheus", "opentelemetry"]),
+    ("Testing", &["rstest", "proptest", "mockall", "insta", "assert_cmd"]),
+    ("Macros and production", &["syn", "quote", "prometheus", "opentelemetry"]),
 ];
 
 const FAQ: [(&str, &str); 9] = [

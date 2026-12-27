@@ -7,14 +7,14 @@
 <text x="24.4" y="51.5" textLength="67.2" fill="#f4622a" font-weight="bold" xml:space="preserve">rustling</text>
 <path d="M108.4 47H125.2" stroke="#ff9a57" stroke-width="4" stroke-opacity="1" fill="none"/>
 <path d="M125.2 47H310.0" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
-<text x="318.4" y="51.5" textLength="50.4" fill="#ece4dc" xml:space="preserve">24/242</text>
-<text x="394.0" y="51.5" textLength="193.2" fill="#ff9a57" xml:space="preserve">Borrow Checker's Friend</text>
-<text x="612.4" y="51.5" textLength="50.4" fill="#f2cc60" xml:space="preserve">340 XP</text>
-<text x="688.0" y="51.5" textLength="100.8" fill="#8bd47e" xml:space="preserve">7-day streak</text>
+<text x="318.4" y="51.5" textLength="50.4" fill="#ece4dc" xml:space="preserve">24/285</text>
+<text x="394.0" y="51.5" textLength="168.0" fill="#ff9a57" xml:space="preserve">Ownership Apprentice</text>
+<text x="587.2" y="51.5" textLength="50.4" fill="#f2cc60" xml:space="preserve">340 XP</text>
+<text x="662.8" y="51.5" textLength="100.8" fill="#8bd47e" xml:space="preserve">7-day streak</text>
 <text x="839.2" y="87.5" textLength="33.6" fill="#f4622a" font-weight="bold" xml:space="preserve">(__)</text>
 <text x="948.4" y="87.5" textLength="33.6" fill="#f4622a" font-weight="bold" xml:space="preserve">(__)</text>
 <text x="24.4" y="105.5" textLength="327.6" fill="#ff9a57" font-weight="bold" xml:space="preserve">References must not outlive their value</text>
-<text x="368.8" y="105.5" textLength="344.4" fill="#978f87" xml:space="preserve">dangling · 25/242 · Ownership &amp; borrowing</text>
+<text x="368.8" y="105.5" textLength="344.4" fill="#978f87" xml:space="preserve">dangling · 25/285 · Ownership &amp; borrowing</text>
 <text x="856.0" y="105.5" textLength="109.2" fill="#f4622a" font-weight="bold" xml:space="preserve">\\ _/^^^\_ //</text>
 <text x="24.4" y="123.5" textLength="25.2" fill="#ece4dc" font-weight="bold" xml:space="preserve">fix</text>
 <text x="66.4" y="123.5" textLength="16.8" fill="#f2cc60" xml:space="preserve">★★</text>
@@ -37,7 +37,7 @@
 <path d="M1003.0 182V177Q1003.0 173 998.8 173" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
 <path d="M20.2 182v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
 <text x="32.8" y="195.5" textLength="260.4" fill="#ff7b72" font-weight="bold" xml:space="preserve">✗ Doesn't compile yet: 3 errors</text>
-<text x="310.0" y="195.5" textLength="42.0" fill="#978f87" xml:space="preserve">0.6 s</text>
+<text x="310.0" y="195.5" textLength="42.0" fill="#978f87" xml:space="preserve">0.1 s</text>
 <path d="M1003.0 182v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
 <path d="M20.2 200v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
 <path d="M1003.0 200v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>

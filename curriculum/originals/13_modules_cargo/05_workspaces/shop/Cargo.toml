@@ -1,0 +1,33 @@
+# workspaces: One project, several crates
+#
+# Bigger projects are split into crates that live in one workspace. They share
+# one Cargo.lock and one target folder, and `cargo test --workspace` tests all of
+# them. The file at the top can also hold what the crates have in common:
+#
+#     [workspace.package]            # in a member:  version.workspace = true
+#     version = "2.1.0"
+#
+#     [workspace.dependencies]       # in a member:  serde.workspace = true
+#     serde = "1"
+#
+#     [workspace.lints.rust]         # in a member:  [lints]
+#     unused_must_use = "deny"       #               workspace = true
+#
+# Nothing is shared by itself. Every member has to ask for each of these.
+#
+# This shop has three crates: crates/pricing, crates/api and crates/report.
+#
+# YOUR TASK: edit this file and the Cargo.toml of all three crates.
+#   1. `cargo test --workspace` never runs the tests of `report`. Make every
+#      folder in `crates` a member, also those that your team adds next year.
+#   2. The versions have drifted apart. All crates get version 1.4.0 and edition
+#      2024 from this file.
+#   3. `pricing` is listed once in this file, and the others inherit it.
+#   4. The lint `unsafe_code = "forbid"` is set here and applies to all crates.
+#
+# Check it:  cargo run -- check workspaces
+# Stuck?     cargo run -- hint workspaces
+
+[workspace]
+resolver = "3"
+members = ["crates/api"]

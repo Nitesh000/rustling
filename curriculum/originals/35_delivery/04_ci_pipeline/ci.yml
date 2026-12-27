@@ -1,0 +1,49 @@
+# ci_pipeline: Nobody merges a broken build
+#
+# CI ("continuous integration") means: a server checks every change before it
+# is merged. This is a file for GitHub Actions. It would be called
+# .github/workflows/ci.yml. A workflow has jobs that run at the same time on
+# different machines, and a job has steps that run one after the other:
+#
+#     on: [push]                   # when
+#     jobs:
+#       hello:                     # any name
+#         runs-on: ubuntu-latest   # on which machine
+#         steps:
+#           - uses: actions/checkout@v5   # a ready-made step
+#           - run: echo "a command"
+#
+# YOUR TASK: the file below only finds out that the main branch is broken when
+# it is too late. The tests read it. Make it so:
+#   1. It runs for every pull request, and for pushes to the branch `main`.
+#   2. It checks the format with `cargo fmt --all --check`.
+#   3. It runs Clippy for all targets, and warnings are errors (-D warnings).
+#   4. It runs the tests on Linux, Windows and macOS, with a matrix:
+#          strategy:
+#            fail-fast: false      # let the others finish if one fails
+#            matrix:
+#              os: [ubuntu-latest, ...]
+#          runs-on: ${{ matrix.os }}
+#   5. Clippy and tests use `--locked`: a forgotten Cargo.lock is an error.
+#   6. The token of the workflow may only read: `permissions: {contents: read}`.
+#      A hacked dependency runs its build script here, too.
+#   7. Each job has `timeout-minutes` of at most 60. The default is 6 hours.
+#   8. No step may fail in silence.
+#
+# Check it:  cargo run -- check ci_pipeline
+# Stuck?     cargo run -- hint ci_pipeline
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: cargo test || true
+      - run: cargo clippy
+        continue-on-error: true

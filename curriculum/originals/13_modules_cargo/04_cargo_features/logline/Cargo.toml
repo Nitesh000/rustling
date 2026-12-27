@@ -1,0 +1,40 @@
+# cargo_features: Pay only for what you use
+#
+# A feature is a switch that users of your crate can turn on:
+#
+#     [features]
+#     default = ["tls"]              # on, unless users say default-features = false
+#     tls = []                       # only switches code on
+#     images = ["dep:big-decoder"]   # also needs a dependency
+#
+#     [dependencies]
+#     big-decoder = { version = "1", optional = true }
+#
+# In the code, `#[cfg(feature = "images")]` above an item removes the item when
+# the feature is off. `cfg!(feature = "images")` is a plain true or false.
+#
+# Features only ever ADD things. Cargo builds a crate once for everybody who
+# uses it, with all the features that anybody asked for.
+#
+# YOUR TASK: the crate `logline` always colours its text, and always drags in a
+# JSON crate that few people need. Edit this file and logline/src/lib.rs:
+#   - feature `color`: `plain` colours the level. On by default.
+#   - feature `json`: the function `json` exists. Off by default, and
+#     the dependency `logline-json` is only built when `json` is on.
+# Every combination of the two has to compile without warnings.
+#
+# Check it:  cargo run -- check cargo_features
+# Stuck?     cargo run -- hint cargo_features
+
+[package]
+name = "logline"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+# TODO
+
+[dependencies]
+logline-json = { path = "json" } # stands for a big crate from crates.io
+
+[workspace]

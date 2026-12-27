@@ -1,0 +1,4 @@
+[package]
+name = "pricing"
+version = "1.4.0"
+edition = "2024"

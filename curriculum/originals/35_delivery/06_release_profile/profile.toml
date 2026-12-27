@@ -1,0 +1,40 @@
+# release_profile: One program, three ways to build it
+#
+# A profile in Cargo.toml says how to compile. `dev` is for `cargo build` and
+# `release` is for `cargo build --release`. You can add more: they inherit from
+# one of the others, and are used with `cargo build --profile <name>`.
+#
+#     opt-level        0 to 3: how hard to optimize. "s" and "z": for a small file
+#     lto              true or "fat": optimize across all crates. "thin": nearly
+#                      as good, but quicker to build
+#     codegen-units    in how many parts a crate is compiled at the same time.
+#                      1 is slow to build and gives the best code
+#     panic            "unwind", or "abort": end the whole process at once
+#     strip            true removes the names of functions from the file
+#     debug            true, or "line-tables-only": file and line for errors
+#     overflow-checks  panic when a number overflows. Off in release by default
+#
+# YOUR TASK: fill in the profiles for a payment service. (In a real project
+# these lines are in Cargo.toml.) The team wants:
+#
+#   release    - fast: optimized across crates, one codegen unit
+#              - if a sum of money overflows, stop, and never go on with a wrong
+#                number
+#              - a panic in one request must not end all other requests
+#              - errors in the log show file and line
+#   profiling  - like release, but with full debug info for tools like `perf`,
+#                and not stripped
+#   small      - like release, but for a command line tool that customers
+#                download: as small as possible ("z"), nothing extra in it, and
+#                a panic may simply end it
+#   dev        - our own code compiles quickly, but the dependencies are
+#                optimized with level 3. They are compiled only once:
+#                [profile.dev.package."*"]
+#
+# Check it:  cargo run -- check release_profile
+# Stuck?     cargo run -- hint release_profile
+
+[profile.release]
+opt-level = "z"
+panic = "abort"
+strip = true

@@ -115,6 +115,75 @@ Tired of typing `cargo run --`? Run `cargo install --path .` once, and use `rust
 The chapters build on each other, so the best route is from top to bottom. If you already know the basics, jump in where you like.
 
 <!-- course:begin -->
+**285 exercises in 37 chapters.**
+
+### Foundations
+
+| | Chapter | Exercises | You'll meet |
+|--:|---|--:|---|
+| 1 | [Basics](exercises/01_basics) | 7 | fn main, let, mut, i32, shadowing, const, format strings |
+| 2 | [Control flow](exercises/02_control_flow) | 6 | if / else, while, ranges, match, nested loops, remainder % |
+| 3 | [Functions](exercises/03_functions) | 5 | fn, expressions, tuples, recursion, function pointers |
+| 4 | [Ownership & borrowing](exercises/04_ownership) | 8 | ownership, clone, references, &mut, slices, String, scope, moves |
+| 5 | [Structs & enums](exercises/05_structs_enums) | 8 | struct, impl, tuple structs, enum, Option, patterns, if let, state in a struct |
+| 6 | [Collections & text](exercises/06_collections) | 8 | Vec, iter_mut, UTF-8, HashMap, entry, sort_by, VecDeque |
+
+### Core Rust
+
+| | Chapter | Exercises | You'll meet |
+|--:|---|--:|---|
+| 7 | [Errors](exercises/07_errors) | 7 | panic!, the ? operator, error enums, From, Box<dyn Error>, ExitCode, error design |
+| 8 | [Traits](exercises/08_traits) | 8 | trait, default methods, Display, operator overloading, derive, dyn Trait, From, trait objects |
+| 9 | [Generics](exercises/09_generics) | 6 | generic functions, trait bounds, associated types, const generics, PhantomData, LRU cache |
+| 10 | [Lifetimes](exercises/10_lifetimes) | 6 | lifetime parameters, structs with references, lifetime elision, 'static, disjoint borrows, zero-copy parsing |
+| 11 | [Closures & iterators](exercises/11_iterators) | 8 | closures, Fn, filter, collect, fold, Iterator, laziness, iterator chains |
+| 12 | [Smart pointers](exercises/12_smart_pointers) | 7 | Box, Rc, RefCell, Weak, Deref, Drop, Cow |
+| 13 | [Modules & Cargo](exercises/13_modules_cargo) | 6 | mod, pub, pub use, [features], [workspace], build.rs |
+| 14 | [Testing](exercises/14_testing) | 9 | #[test], #[cfg(test)], tests folder, documentation tests, edge cases, rstest, proptest, mockall, insta |
+| 15 | [Standard library](exercises/15_standard_library) | 8 | std::fs, BufReader, Read, Path, Instant, Command, env::args, BufRead |
+
+### Advanced Rust
+
+| | Chapter | Exercises | You'll meet |
+|--:|---|--:|---|
+| 16 | [Concurrency](exercises/16_concurrency) | 10 | thread::spawn, thread::scope, mpsc::channel, Mutex, deadlock, RwLock, AtomicU64, rayon, crossbeam, bounded channels |
+| 17 | [Async with Tokio](exercises/17_async) | 11 | async fn, tokio::join!, spawn_blocking, actor, tokio::select!, tokio::time::timeout, CancellationToken, Semaphore, Stream, Send futures, buffer_unordered |
+| 18 | [Macros](exercises/18_macros) | 6 | macro_rules!, repetition, hygiene, proc macros, #[proc_macro_attribute], syn::Error |
+| 19 | [Unsafe & FFI](exercises/19_unsafe_ffi) | 7 | *const T, soundness, alignment, CString, MaybeUninit, Send, extern "C" |
+
+### Crates for work
+
+| | Chapter | Exercises | You'll meet |
+|--:|---|--:|---|
+| 20 | [Everyday crates](exercises/20_everyday_crates) | 10 | Serialize, tag, anyhow, thiserror, chrono, UUID v4, regex, itertools, rust_decimal, StdRng |
+| 21 | [CLI, config & logging](exercises/21_cli_tools) | 8 | clap, Subcommand, figment, tracing, spans, assert_cmd, ratatui |
+| 22 | [Web services with axum](exercises/22_web_axum) | 9 | Router, extractors, Json, State, IntoResponse, middleware, tower::Service, WebSocket, REST |
+| 23 | [Auth, security & HTTP clients](exercises/23_auth_clients) | 7 | argon2, JWT, validator, governor, reqwest, retries, sessions |
+| 24 | [Databases & caching](exercises/24_databases) | 12 | rusqlite, SQL injection, transactions, sqlx, migrations, N+1 queries, connection pools, Diesel, SeaORM, Redis, caching, double-entry ledger |
+| 25 | [gRPC & binary formats](exercises/25_grpc) | 6 | protobuf, tonic, Streaming, interceptors, postcard, compatibility |
+
+### Deep Rust
+
+| | Chapter | Exercises | You'll meet |
+|--:|---|--:|---|
+| 26 | [Networking](exercises/26_networking) | 7 | TCP, framing, nom, UDP, HTTP/1.1, graceful shutdown, reverse proxy |
+| 27 | [Performance](exercises/27_performance) | 9 | allocations, write!, cache lines, bounds checks, Hasher, smallvec, arena, SWAR, benchmarks |
+| 28 | [Advanced concurrency](exercises/28_advanced_concurrency) | 7 | Release/Acquire, AtomicBool, Arc, Condvar, arc-swap, sharding, lock-free |
+| 29 | [Inside async](exercises/29_async_internals) | 7 | Future, Waker, Pin, executor, Stream, cancel safety, timers |
+| 30 | [Database engines](exercises/30_database_engines) | 8 | append-only files, write-ahead log, B-tree, Bloom filters, page cache, MVCC, LSM tree, redb |
+| 31 | [Inside Rust & no_std](exercises/31_no_std) | 6 | #![no_std], fixed point, ring buffers, registers, fat pointers, virtual machines |
+
+### Industry expert
+
+| | Chapter | Exercises | You'll meet |
+|--:|---|--:|---|
+| 32 | [Design patterns](exercises/32_design_patterns) | 8 | newtype, builder pattern, type state, strategy pattern, RAII, extension traits, command pattern, visitor pattern |
+| 33 | [Software architecture](exercises/33_architecture) | 7 | ports and adapters, repository, domain types, event sourcing, CQRS, dependency injection, modular monolith |
+| 34 | [Production readiness](exercises/34_production) | 10 | tracing, Prometheus, liveness, graceful shutdown, retries, circuit breaker, configuration, bulkheads, idempotency, feature flags |
+| 35 | [Delivery](exercises/35_delivery) | 7 | Clippy, semantic versioning, containers, CI, Kubernetes, Cargo profiles, OpenTelemetry |
+| 36 | [Distributed systems](exercises/36_distributed) | 8 | consistent hashing, Lamport clocks, quorums, leader election, gossip, sagas, transactional outbox, CRDTs |
+| 37 | [Capstone projects](exercises/37_capstones) | 8 | axum, write-ahead log, job queue, TCP proxy, RESP protocol, Raft, lexer, StatsD |
+
 <!-- course:end -->
 
 ## Crates you'll learn by using them
@@ -122,14 +191,14 @@ The chapters build on each other, so the best route is from top to bottom. If yo
 | For | Crates |
 |---|---|
 | Errors and everyday work | [anyhow](https://docs.rs/anyhow), [thiserror](https://docs.rs/thiserror), [chrono](https://docs.rs/chrono), [uuid](https://docs.rs/uuid), [regex](https://docs.rs/regex), [itertools](https://docs.rs/itertools), [rust_decimal](https://docs.rs/rust_decimal), [rand](https://docs.rs/rand) |
-| Async and concurrency | [tokio](https://docs.rs/tokio), [tokio-util](https://docs.rs/tokio-util), [futures](https://docs.rs/futures), [rayon](https://docs.rs/rayon), [crossbeam](https://docs.rs/crossbeam), [dashmap](https://docs.rs/dashmap), [arc-swap](https://docs.rs/arc-swap), [loom](https://docs.rs/loom) |
-| Web services | [axum](https://docs.rs/axum), [tower](https://docs.rs/tower), [tower-http](https://docs.rs/tower-http), [reqwest](https://docs.rs/reqwest), [tokio-tungstenite](https://docs.rs/tokio-tungstenite), [wiremock](https://docs.rs/wiremock) |
+| Async and concurrency | [tokio](https://docs.rs/tokio), [tokio-util](https://docs.rs/tokio-util), [futures](https://docs.rs/futures), [rayon](https://docs.rs/rayon), [crossbeam](https://docs.rs/crossbeam), [arc-swap](https://docs.rs/arc-swap), [loom](https://docs.rs/loom) |
+| Web services | [axum](https://docs.rs/axum), [tower](https://docs.rs/tower), [reqwest](https://docs.rs/reqwest), [tokio-tungstenite](https://docs.rs/tokio-tungstenite), [wiremock](https://docs.rs/wiremock) |
 | Security | [argon2](https://docs.rs/argon2), [jsonwebtoken](https://docs.rs/jsonwebtoken), [validator](https://docs.rs/validator), [governor](https://docs.rs/governor), [secrecy](https://docs.rs/secrecy) |
 | Databases and caches | [sqlx](https://docs.rs/sqlx), [diesel](https://docs.rs/diesel), [sea-orm](https://docs.rs/sea-orm), [rusqlite](https://docs.rs/rusqlite), [redis](https://docs.rs/redis), [moka](https://docs.rs/moka), [redb](https://docs.rs/redb) |
 | gRPC and data formats | [serde](https://docs.rs/serde), [serde_json](https://docs.rs/serde_json), [tonic](https://docs.rs/tonic), [prost](https://docs.rs/prost), [postcard](https://docs.rs/postcard), [nom](https://docs.rs/nom) |
 | Command line and logging | [clap](https://docs.rs/clap), [figment](https://docs.rs/figment), [ratatui](https://docs.rs/ratatui), [tracing](https://docs.rs/tracing), [tracing-subscriber](https://docs.rs/tracing-subscriber) |
-| Testing | [rstest](https://docs.rs/rstest), [proptest](https://docs.rs/proptest), [mockall](https://docs.rs/mockall), [insta](https://docs.rs/insta), [assert_cmd](https://docs.rs/assert_cmd), [criterion](https://docs.rs/criterion) |
-| Macros and production | [syn](https://docs.rs/syn), [quote](https://docs.rs/quote), [metrics](https://docs.rs/metrics), [prometheus](https://docs.rs/prometheus), [opentelemetry](https://docs.rs/opentelemetry) |
+| Testing | [rstest](https://docs.rs/rstest), [proptest](https://docs.rs/proptest), [mockall](https://docs.rs/mockall), [insta](https://docs.rs/insta), [assert_cmd](https://docs.rs/assert_cmd) |
+| Macros and production | [syn](https://docs.rs/syn), [quote](https://docs.rs/quote), [prometheus](https://docs.rs/prometheus), [opentelemetry](https://docs.rs/opentelemetry) |
 
 Databases run in memory, and servers run inside the tests.
 

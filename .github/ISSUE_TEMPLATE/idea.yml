@@ -1,0 +1,28 @@
+name: Idea for an exercise
+description: Something you would like to learn, or a mistake that others can learn from
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should the exercise teach?
+      description: One idea is best. A real mistake you made or saw at work is a great start.
+    validations:
+      required: true
+  - type: input
+    id: chapter
+    attributes:
+      label: Which chapter does it fit?
+      placeholder: 17_async
+  - type: textarea
+    id: code
+    attributes:
+      label: Code
+      description: A few lines that show the problem, if you have them.
+      render: rust
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Would you like to write it?
+      options:
+        - label: Yes, with some help
