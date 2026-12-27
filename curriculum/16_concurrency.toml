@@ -110,7 +110,7 @@ mode = "test"
 level = 3
 edit = ["atomics.rs"]
 concepts = ["AtomicU64", "fetch_add", "try_update", "Ordering::Relaxed"]
-docs = ["https://doc.rust-lang.org/std/sync/atomic/struct.AtomicUsize.html", "https://doc.rust-lang.org/std/sync/atomic/index.html"]
+docs = ["https://doc.rust-lang.org/std/sync/atomic/struct.Atomic.html", "https://doc.rust-lang.org/std/sync/atomic/index.html"]
 hints = [
   '`largest` and `finish` need one method call for each atomic number: `load`, `fetch_max` and `fetch_sub`.',
   'In `start`, a `load` followed by `fetch_add` is wrong: two threads can both see the last free place. `try_update` checks and changes in one step.',

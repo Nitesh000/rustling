@@ -80,7 +80,7 @@ mode = "test"
 level = 4
 edit = ["macros/lib.rs"]
 concepts = ["#[proc_macro_attribute]", "ItemFn", "parse_quote!"]
-docs = ["https://doc.rust-lang.org/reference/procedural-macros.html#the-proc_macro_attribute-macro", "https://docs.rs/syn/latest/syn/struct.ItemFn.html"]
+docs = ["https://doc.rust-lang.org/reference/procedural-macros.html#the-proc_macro_attribute-attribute", "https://docs.rs/syn/latest/syn/struct.ItemFn.html"]
 hints = [
   'Write by hand what the function should look like after the macro. Then put that into `parse_quote! {{ ... }}` and store it in `function.block`.',
   'If the old body stands in a loop, a `?` in it leaves the whole function. In a closure it leaves only the closure: `let mut attempt = || #output #body;`, with `function.sig.output` as `#output`.',
