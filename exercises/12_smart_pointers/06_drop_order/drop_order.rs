@@ -87,7 +87,7 @@ pub fn puzzle_4(log: &Log) {
 pub fn puzzle_5(log: &Log) {
     let mut x = noisy("a", log);
     log.borrow_mut().push("middle");
-    x.log = log; // only a field, the value stays
+    assert_eq!(x.name, "a");
     x = noisy("b", log);
     log.borrow_mut().push("end");
     drop(x);
