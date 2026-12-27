@@ -4,6 +4,13 @@ updates:
     directories: ["/", "/exercises"]
     schedule:
       interval: monthly
+    # These versions are decided by other crates, so they can't move alone:
+    # sqlx, diesel, sea-orm and rusqlite share one SQLite, and ratatui pins
+    # unicode-width.
+    ignore:
+      - dependency-name: libsqlite3-sys
+      - dependency-name: rusqlite
+      - dependency-name: unicode-width
     groups:
       compatible:
         update-types: [minor, patch]
