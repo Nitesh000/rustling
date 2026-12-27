@@ -1,0 +1,166 @@
+id = "04_ownership"
+title = "Ownership & borrowing"
+part = "Foundations"
+summary = 'The idea that makes Rust special: every value has one owner, and others may borrow it. Once this makes sense, the rest of the language falls into place.'
+
+[[exercise]]
+id = "moves"
+dir = "01_moves"
+title = "Every value has one owner"
+kind = "fix"
+mode = "run"
+level = 1
+edit = ["moves.rs"]
+concepts = ["ownership", "moves", "String", "Copy types"]
+docs = ["https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html", "https://doc.rust-lang.org/error_codes/E0382.html"]
+hints = [
+  'Go through `main` line by line and ask each time: which variable owns the text now? Only that one can be used.',
+  '`sign` gives the signed letter back, but nobody takes it. Store the result: `let letter = sign(letter);`.',
+  'After `post(letter)` the letter is gone. What do you want to know about it, and when can you still ask?',
+  'Move the line `let length = letter.len();` in front of `post(letter);`.',
+]
+expect = '''
+Written: Dear Ada
+Signed: Dear Ada, yours, Sam
+Pages: 2, stamps: 2
+Posted: Dear Ada, yours, Sam
+The letter had 20 letters.
+'''
+
+[[exercise]]
+id = "clones"
+dir = "02_clones"
+title = "A real copy, and what it costs"
+kind = "refactor"
+mode = "test"
+level = 2
+edit = ["clones.rs"]
+concepts = ["clone", "moves", "memory"]
+docs = ["https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html#variables-and-data-interacting-with-clone", "https://doc.rust-lang.org/std/clone/trait.Clone.html"]
+hints = [
+  'For every `.clone()`, look at the lines after it. Is the first value used again? If not, the copy is wasted.',
+  '`shout` owns `text`. It can move it into the variable `loud`, without a copy.',
+  'Two owners need two texts. You were given one, so you need only one `.clone()`.',
+  'For the third function: clone first, then add " (edited)" to one of the two with `push_str`, and return both.',
+]
+
+[[exercise]]
+id = "borrowing"
+dir = "03_borrowing"
+title = "Look at it, but don't take it"
+kind = "fix"
+mode = "run"
+level = 1
+edit = ["borrowing.rs"]
+concepts = ["references", "borrowing", "&"]
+docs = ["https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"]
+hints = [
+  'None of the three functions needs to own a text. They only look at it.',
+  'Start with `count_words`: its parameter becomes `text: &String`. Now the compiler complains about the call, and tells you what is missing there.',
+  'Do the same for the other two. `is_longer` borrows both texts: `is_longer(&diary, &note)`. The `char` can stay as it is.',
+]
+expect = '''
+Words: 8
+The letter e: 4 times
+The diary is longer than the note: true
+Diary: Rain in the morning, sun in the evening
+Note: Buy milk
+'''
+
+[[exercise]]
+id = "mutable_borrows"
+dir = "04_mutable_borrows"
+title = "Many readers or one writer"
+kind = "fix"
+mode = "run"
+level = 2
+edit = ["mutable_borrows.rs"]
+concepts = ["&mut", "dereferencing with *", "borrow rules"]
+docs = ["https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html#mutable-references", "https://doc.rust-lang.org/error_codes/E0502.html"]
+hints = [
+  '`add_item` changes the list. Is `&String` enough for that? The caller has to say the same as the parameter.',
+  '''`count` is a reference, and you can't add 1 to a reference. You want to add it to the number behind it.''',
+  'Now to "cannot borrow `list` as mutable because it is also borrowed as immutable". `before` looks at the list, and it is still needed after the changes. Can it be needed earlier?',
+  'Move `println!("Before: {before}");` up, directly behind `let before = &list;`.',
+]
+expect = '''
+Before: milk
+After: milk, bread, eggs
+Things on the list: 3
+'''
+
+[[exercise]]
+id = "slices"
+dir = "05_slices"
+title = "Borrow a part"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["slices.rs"]
+concepts = ["slices", "&str", "&[T]", "edge cases"]
+docs = ["https://doc.rust-lang.org/book/ch04-03-slices.html"]
+hints = [
+  '`first_word` ends where the space is: `&text[..end]`.',
+  'For the other part, skip the space: `end + 1`. But what is at `end + 1` when there is no space at all?',
+  'If `end == text.len()`, there was no space: return `""`. If not, return `&text[end + 1..]`.',
+  '`&points[1..points.len() - 1]` is right for long lists. Lists with fewer than 2 numbers need an `if` before it that returns `&[]`.',
+]
+
+[[exercise]]
+id = "str_or_string"
+dir = "06_str_or_string"
+title = "Two types for text"
+kind = "fix"
+mode = "run"
+level = 2
+edit = ["str_or_string.rs"]
+concepts = ["String", "&str", "format!", "parameter types"]
+docs = ["https://doc.rust-lang.org/book/ch04-03-slices.html#string-slices-as-parameters", "https://doc.rust-lang.org/std/string/struct.String.html"]
+hints = [
+  '`user` should be a `String`, but a text in quotes is a `&str`. The top of the file shows how to make one from the other.',
+  '`welcome` is called with a `&String` and with a text in quotes. Which type accepts both?',
+  '''`+` can't add two borrowed texts. `format!("{name}.{ending}")` builds a new `String`.''',
+]
+expect = '''
+Welcome, Ada!
+Welcome, guest!
+Welcome, Ada Lovelace!
+Saved as Ada.txt
+'''
+
+[[exercise]]
+id = "dangling"
+dir = "07_dangling"
+title = "References must not outlive their value"
+kind = "fix"
+mode = "run"
+level = 2
+edit = ["dangling.rs"]
+concepts = ["scope", "dangling references", "returning owned values"]
+docs = ["https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html#dangling-references", "https://doc.rust-lang.org/error_codes/E0597.html"]
+hints = [
+  '`make_label` creates a new text. Who owns it while the function runs, and what happens to it at the closing brace?',
+  'Give the text to the caller instead of lending it: return a `String`, without `&`.',
+  'It is the same with `destination`: each `city` ends with its block. Let `destination` own the text: its type becomes `String`, and `destination = city;` moves the text there.',
+]
+expect = '''
+Label: BOOKS-7
+Going to: Reykjavik
+'''
+
+[[exercise]]
+id = "ownership_quiz"
+dir = "08_ownership_quiz"
+title = "Think like the compiler"
+kind = "predict"
+mode = "test"
+level = 2
+edit = ["ownership_quiz.rs"]
+concepts = ["moves", "borrow rules", "when a borrow ends", "scope"]
+docs = ["https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html", "https://doc.rust-lang.org/rust-by-example/scope/borrow.html"]
+hints = [
+  'For each piece, write down for every line who owns the soup, and who is looking at it.',
+  '''A borrow doesn't end at the closing brace, but after the last line that uses the reference. This decides pieces 4, 5 and 8.''',
+  'The compiler checks all ways through an `if`, whatever the condition is. And a variable that got a new value is usable again, even if its old value was moved away.',
+  'Four of the eight pieces compile.',
+]

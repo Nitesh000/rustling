@@ -22,3 +22,135 @@ expect = '''
 Hello, Ferris!
 Let's learn Rust.
 '''
+
+[[exercise]]
+id = "variables"
+dir = "02_variables"
+title = "Giving values a name"
+kind = "fix"
+mode = "run"
+level = 1
+edit = ["variables.rs"]
+concepts = ["let", "variables", "placeholders in text"]
+docs = ["https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html"]
+hints = [
+  'Rust "cannot find value `city`". How do the other lines create a variable?',
+  '`let degrees: i32;` creates a variable without a value. Give it one with `=`. The expected output tells you which.',
+  'The last line prints the word "wind". Put the name in curly braces, like in the lines above it.',
+]
+expect = '''
+Weather in Lisbon
+Temperature: 24 degrees
+Wind: 12 km/h
+'''
+
+[[exercise]]
+id = "mutability"
+dir = "03_mutability"
+title = "Values that change"
+kind = "fix"
+mode = "run"
+level = 1
+edit = ["mutability.rs"]
+concepts = ["mut", "assignment"]
+docs = ["https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html"]
+hints = [
+  'Rust says "cannot assign twice to immutable variable". Which variable gets a new value later?',
+  'The error message shows the word to add, and where.',
+  'Only one line changes: `let mut passengers = 10;`',
+]
+expect = '''
+Leaving the station with 10 passengers.
+At the market there are 25 passengers.
+At the museum there are 19 passengers.
+21 of 40 seats are free.
+'''
+
+[[exercise]]
+id = "basic_types"
+dir = "04_basic_types"
+title = "Numbers, letters, yes and no"
+kind = "fix"
+mode = "run"
+level = 1
+edit = ["basic_types.rs"]
+concepts = ["i32", "f64", "bool", "char", "integer division"]
+docs = ["https://doc.rust-lang.org/book/ch03-02-data-types.html", "https://doc.rust-lang.org/std/primitive.f64.html"]
+hints = [
+  '''Rust says "expected `char`, found `&str`": the type after the colon and the value don't fit together. The table at the top shows how each type is written.''',
+  '''You can't multiply an `f64` by an `i32`. Turn the whole number into an `f64` first: `f64::from(cups)`.''',
+  'It prints 1 cup per guest instead of 1.5? Then 3 / 2 was calculated with whole numbers. Convert both numbers first, and divide after that.',
+]
+expect = '''
+Size: M, open: true
+3 cups cost 7.5
+Cups per guest: 1.5
+'''
+
+[[exercise]]
+id = "shadowing"
+dir = "05_shadowing"
+title = "Same name, new variable"
+kind = "debug"
+mode = "run"
+level = 1
+edit = ["shadowing.rs"]
+concepts = ["shadowing", "scope", "blocks"]
+docs = ["https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html#shadowing", "https://doc.rust-lang.org/rust-by-example/variable_bindings/scope.html"]
+hints = [
+  'Look at each line inside the two blocks and ask: does it create a new variable, or does it change the one outside?',
+  'Slow motion should not touch the speed outside of its block, so it needs a variable of its own. For the points it is the other way round.',
+  'In the first block write `let speed = speed / 4;`. In the second block remove the `let`. Then look at which of the two outer variables needs `mut`.',
+]
+expect = '''
+Slow motion: speed 2
+Normal speed: 8
+Bonus round: 15 points
+Final score: 15 points
+'''
+
+[[exercise]]
+id = "constants"
+dir = "06_constants"
+title = "Numbers with a meaning"
+kind = "fix"
+mode = "run"
+level = 1
+edit = ["constants.rs"]
+concepts = ["const", "naming"]
+docs = ["https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html#constants", "https://doc.rust-lang.org/std/keyword.const.html"]
+hints = [
+  'Compare the first constant with the example. What is missing between its name and the `=`?',
+  '''"attempt to use a non-constant value in a constant" means: a `const` can't be calculated from a `let` variable.''',
+  'Turn `minutes_per_hour` into `const MINUTES_PER_HOUR: u32 = 60;` and use the new name.',
+]
+expect = '''
+An hour has 3600 seconds.
+A day has 86400 seconds.
+A film of 2 hours has 7200 seconds.
+'''
+
+[[exercise]]
+id = "formatting"
+dir = "07_formatting"
+title = "Print a receipt"
+kind = "project"
+mode = "run"
+level = 2
+edit = ["formatting.rs"]
+concepts = ["format strings", "width and alignment", "precision", "{:?}"]
+docs = ["https://doc.rust-lang.org/std/fmt/index.html", "https://doc.rust-lang.org/rust-by-example/hello/print.html"]
+hints = [
+  'Do one line at a time and check after each. The number of the receipt has 4 digits, filled with zeros.',
+  '`{}` can have a format too, just leave out the name before the colon: `{:<12}` is a text on the left, 12 wide. For a price, look at the row with `>6.2` in the table.',
+  'One line of the receipt is `println!("{:<12}{coffee:>7.2}", "Coffee");`. For the total, add up the three prices in a new variable. The quotes around the note come from `:?`.',
+]
+expect = '''
+Receipt no. 0042
+Coffee         2.50
+Sandwich      12.00
+Water          0.95
+-------------------
+Total         15.45
+Note: "no sugar"
+'''

@@ -1,0 +1,9 @@
+[package]
+name = "ranges"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "ranges"
+path = "ranges.rs"

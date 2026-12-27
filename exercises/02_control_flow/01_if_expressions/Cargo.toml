@@ -1,0 +1,9 @@
+[package]
+name = "if_expressions"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "if_expressions"
+path = "if_expressions.rs"

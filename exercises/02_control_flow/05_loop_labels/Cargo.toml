@@ -1,0 +1,9 @@
+[package]
+name = "loop_labels"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "loop_labels"
+path = "loop_labels.rs"

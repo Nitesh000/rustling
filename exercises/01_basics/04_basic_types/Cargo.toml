@@ -1,0 +1,9 @@
+[package]
+name = "basic_types"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "basic_types"
+path = "basic_types.rs"

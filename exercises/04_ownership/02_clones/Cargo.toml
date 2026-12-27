@@ -1,0 +1,12 @@
+[package]
+name = "clones"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "clones.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

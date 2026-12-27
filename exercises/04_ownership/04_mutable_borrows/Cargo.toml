@@ -1,0 +1,9 @@
+[package]
+name = "mutable_borrows"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "mutable_borrows"
+path = "mutable_borrows.rs"

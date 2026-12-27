@@ -1,0 +1,9 @@
+[package]
+name = "str_or_string"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "str_or_string"
+path = "str_or_string.rs"

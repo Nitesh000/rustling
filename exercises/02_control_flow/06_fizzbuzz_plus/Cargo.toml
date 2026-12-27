@@ -1,0 +1,9 @@
+[package]
+name = "fizzbuzz_plus"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "fizzbuzz_plus"
+path = "fizzbuzz_plus.rs"

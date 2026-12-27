@@ -1,0 +1,12 @@
+[package]
+name = "slices"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "slices.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

@@ -1,0 +1,12 @@
+[package]
+name = "ownership_quiz"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "ownership_quiz.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

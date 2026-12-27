@@ -1,0 +1,91 @@
+id = "03_functions"
+title = "Functions"
+part = "Foundations"
+summary = 'Split a program into small named pieces: what goes in, what comes out, and how functions work together.'
+
+[[exercise]]
+id = "parameters"
+dir = "01_parameters"
+title = "Give a function what it needs"
+kind = "fix"
+mode = "run"
+level = 1
+edit = ["parameters.rs"]
+concepts = ["fn", "parameters", "return types", "argument order"]
+docs = ["https://doc.rust-lang.org/book/ch03-03-how-functions-work.html"]
+hints = [
+  'Every parameter needs a type. A text in double quotes has the type `&str`.',
+  '''"expected `()`, found `u32`": the function returns a number, but its first line doesn't say so. Look at `discounted` to see how it is done.''',
+  'The jacket still has a strange price? Compare the call with the parameters: which number is the price, and which is the percentage?',
+]
+expect = '''
+Hello, Ada!
+The garden has 12 square metres.
+A 50 euro jacket costs 40 euros after 20 percent off.
+'''
+
+[[exercise]]
+id = "expressions"
+dir = "02_expressions"
+title = "The semicolon that eats your result"
+kind = "fix"
+mode = "test"
+level = 1
+edit = ["expressions.rs"]
+concepts = ["expressions", "statements", "the unit type ()", "return"]
+docs = ["https://doc.rust-lang.org/book/ch03-03-how-functions-work.html#statements-and-expressions"]
+hints = [
+  'Two of the errors have the same cause. The compiler even says "remove this semicolon to return this value".',
+  'In `bigger`, the `if` is not the last line, so its value goes nowhere. Either make the whole `if` the last expression, or leave the function early.',
+  '`if a > b { a } else { b }` is all that `bigger` needs. In `shipping_cost`, look at the last line inside the inner block.',
+]
+
+[[exercise]]
+id = "tuples_out"
+dir = "03_tuples_out"
+title = "More than one result"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["tuples_out.rs"]
+concepts = ["tuples", "destructuring", "remainder %", "u32 can't go below zero"]
+docs = ["https://doc.rust-lang.org/book/ch03-02-data-types.html#the-tuple-type", "https://doc.rust-lang.org/rust-by-example/primitives/tuples.html"]
+hints = [
+  '`split_bill` needs one line: a tuple with `/` in one part and `%` in the other.',
+  'An hour has 3600 seconds. Take the full hours out first. What is left is `total_seconds % 3600`, and you split it again with 60.',
+  'For `trip_minutes`, turn both times into minutes since midnight: `hour * 60 + minute`. Then compare them.',
+  'If the end is smaller than the start, the trip ends on the next day: add `24 * 60` to the end before you subtract. In the other order, the `u32` goes below zero and the program crashes.',
+]
+
+[[exercise]]
+id = "recursion"
+dir = "04_recursion"
+title = "A function that calls itself"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["recursion.rs"]
+concepts = ["recursion", "base case", "stack overflow"]
+docs = ["https://doc.rust-lang.org/book/ch03-03-how-functions-work.html"]
+hints = [
+  '`factorial` looks almost like `sum_up_to` in the example. What must change, and what is the result for 0?',
+  'For `digit_sum`: take the last digit, and add the digit sum of the rest of the number. When is there nothing left?',
+  '''Euclid's rule is already nearly code: `if b == 0 { a } else { greatest_common_divisor(b, a % b) }`.''',
+]
+
+[[exercise]]
+id = "function_values"
+dir = "05_function_values"
+title = "Functions as values"
+kind = "project"
+mode = "test"
+level = 2
+edit = ["function_values.rs"]
+concepts = ["function pointers", "fn types", "match on text"]
+docs = ["https://doc.rust-lang.org/std/primitive.fn.html", "https://doc.rust-lang.org/book/ch20-04-advanced-functions-and-closures.html"]
+hints = [
+  '''`cents - 1000` crashes when the price is lower than that, because a `u32` can't be negative. Check first with an `if`.''',
+  '''`match` works with text too: `match code { "HALF" => half_price, ... }`. There are no brackets after `half_price`: you return the function and don't run it.''',
+  'In `total`, `discount` is used like any other function: `discount(price)`.',
+  'In `repeated`, start with `let mut price = price;` and write `price = discount(price);` inside of `for _ in 0..times`.',
+]

@@ -1,0 +1,160 @@
+id = "02_control_flow"
+title = "Control flow"
+part = "Foundations"
+summary = 'Decisions and loops: how a program chooses what to do next, and how it repeats work without repeating code.'
+
+[[exercise]]
+id = "if_expressions"
+dir = "01_if_expressions"
+title = "Decisions"
+kind = "fix"
+mode = "run"
+level = 1
+edit = ["if_expressions.rs"]
+concepts = ["if / else", "bool conditions", "if as a value"]
+docs = ["https://doc.rust-lang.org/book/ch03-05-control-flow.html"]
+hints = [
+  'A condition must be true or false, and 3 is neither. Write what you really want to know: are there more than 0 messages?',
+  'The value of a block is its last line without a semicolon. With a semicolon, the block has no value.',
+  'Both sides of an `if` must give the same type. No minutes left is also a number: `0`.',
+]
+expect = '''
+You have 3 new messages.
+Battery: low
+Minutes left: 30
+'''
+
+[[exercise]]
+id = "loops"
+dir = "02_loops"
+title = "Again and again"
+kind = "complete"
+mode = "run"
+level = 1
+edit = ["loops.rs"]
+concepts = ["while", "for", "loop", "break with a value"]
+docs = ["https://doc.rust-lang.org/book/ch03-05-control-flow.html#repetition-with-loops"]
+hints = [
+  'First loop: put `while seconds > 0 {` before the two lines and `}` after them. The lift-off stays outside.',
+  'Second loop: `for parcel in parcels { ... }` gives you one parcel after the other. Add each of them to `weight`.',
+  'Third loop: you need two variables that change, `people` (starts at 1) and `hours` (starts at 0). Double one and add 1 to the other in every round.',
+  'Third loop, nearly done: `let hours = loop { people *= 2; hours += 1; if people > 1000 { break hours; } };`. Create `let mut people = 1;` and `let mut hours = 0;` before it.',
+]
+expect = '''
+3...
+2...
+1...
+Lift-off! The clock shows 0.
+All parcels together weigh 15 kg.
+After 10 hours, more than 1000 people know the secret.
+'''
+
+[[exercise]]
+id = "ranges"
+dir = "03_ranges"
+title = "From here to there"
+kind = "debug"
+mode = "run"
+level = 1
+edit = ["ranges.rs"]
+concepts = ["ranges", "off-by-one errors", "rev", "step_by"]
+docs = ["https://doc.rust-lang.org/std/ops/struct.Range.html", "https://doc.rust-lang.org/rust-by-example/flow_control/for.html"]
+hints = [
+  'The sum is 45 instead of 55. Exactly 10 is missing.',
+  'No floors are printed at all. Read again what happens when the start of a range is bigger than its end.',
+  'Use `1..=10` for the sum, `(1..=5).rev()` for the floors, and `=` once more for the bus.',
+]
+expect = '''
+1 + 2 + ... + 10 = 55
+Floors: 5 4 3 2 1
+Bus at minute: 0 15 30 45 60
+'''
+
+[[exercise]]
+id = "match_numbers"
+dir = "04_match_numbers"
+title = "One value, many cases"
+kind = "fix"
+mode = "run"
+level = 1
+edit = ["match_numbers.rs"]
+concepts = ["match", "range patterns", "exhaustiveness"]
+docs = ["https://doc.rust-lang.org/book/ch06-02-match.html", "https://doc.rust-lang.org/rust-by-example/flow_control/match.html"]
+hints = [
+  '"non-exhaustive patterns" means that some numbers have no line. What should happen with all the others?',
+  '`_ => "unknown",` as the last line catches everything else. For two numbers with the same meaning, use `|`.',
+  'Is 404 still "your mistake"? The first pattern that fits wins, so the special case must come before the range.',
+]
+expect = '''
+200: ok
+301: moved
+308: moved
+404: not found
+418: your mistake
+503: our mistake
+999: unknown
+'''
+
+[[exercise]]
+id = "loop_labels"
+dir = "05_loop_labels"
+title = "Loops inside loops"
+kind = "debug"
+mode = "run"
+level = 2
+edit = ["loop_labels.rs"]
+concepts = ["nested loops", "break", "continue", "loop labels"]
+docs = ["https://doc.rust-lang.org/book/ch03-05-control-flow.html#disambiguating-with-loop-labels", "https://doc.rust-lang.org/rust-by-example/flow_control/loop/nested.html"]
+hints = [
+  'After 3 * 8 = 24 is found, which loop does `break` leave? And which one goes on?',
+  '''Give the first outer loop a name, for example `'search: for a in 1..=9 {`, and leave it with `break 'search;`.''',
+  'The same idea for the primes: name the outer loop, and jump to its next number with `continue` and the name.',
+]
+expect = '''
+3 * 8 = 24
+Prime: 2
+Prime: 3
+Prime: 5
+Prime: 7
+Prime: 11
+'''
+
+[[exercise]]
+id = "fizzbuzz_plus"
+dir = "06_fizzbuzz_plus"
+title = "FizzBuzz with a twist"
+kind = "project"
+mode = "run"
+level = 2
+edit = ["fizzbuzz_plus.rs"]
+concepts = ["remainder %", "print!", "flags"]
+docs = ["https://doc.rust-lang.org/std/macro.print.html", "https://doc.rust-lang.org/book/ch03-05-control-flow.html"]
+hints = [
+  'Use three separate `if`s without `else`, and `print!` in each of them. Then 105 prints all three words, one after the other.',
+  'How do you know later whether a word was printed? Remember it in a variable: `let mut has_word = false;` at the start of every round.',
+  'After the three `if`s: if there was no word, print the number and count it. Then end the line with `println!();`.',
+]
+expect = '''
+Buzz
+86
+Fizz
+88
+89
+FizzBuzz
+Bazz
+92
+Fizz
+94
+Buzz
+Fizz
+97
+Bazz
+Fizz
+Buzz
+101
+Fizz
+103
+104
+FizzBuzzBazz
+Plain numbers: 9
+'''

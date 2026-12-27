@@ -1,0 +1,12 @@
+[package]
+name = "function_values"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "function_values.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

@@ -1,0 +1,12 @@
+[package]
+name = "recursion"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "recursion.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

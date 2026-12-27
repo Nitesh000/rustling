@@ -1,0 +1,9 @@
+[package]
+name = "match_numbers"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "match_numbers"
+path = "match_numbers.rs"

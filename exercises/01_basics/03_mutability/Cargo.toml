@@ -1,0 +1,9 @@
+[package]
+name = "mutability"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "mutability"
+path = "mutability.rs"

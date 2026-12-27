@@ -1,0 +1,9 @@
+[package]
+name = "shadowing"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "shadowing"
+path = "shadowing.rs"

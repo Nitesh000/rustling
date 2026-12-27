@@ -1,0 +1,9 @@
+[package]
+name = "loops"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "loops"
+path = "loops.rs"

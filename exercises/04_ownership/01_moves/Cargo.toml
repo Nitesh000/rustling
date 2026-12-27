@@ -1,0 +1,9 @@
+[package]
+name = "moves"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "moves"
+path = "moves.rs"
