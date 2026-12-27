@@ -245,8 +245,8 @@ pub fn date(time: i64) -> String {
 const RANKS: [(usize, &str); 11] = [
     (0, "Curious Crab"),
     (3, "Tide Pool Explorer"),
-    (8, "Borrow Checker's Friend"),
-    (15, "Ownership Apprentice"),
+    (8, "Ownership Apprentice"),
+    (15, "Borrow Checker's Friend"),
     (25, "Trait Tinkerer"),
     (36, "Fearless Threader"),
     (48, "Async Navigator"),
