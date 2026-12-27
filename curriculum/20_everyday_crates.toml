@@ -1,0 +1,171 @@
+id = "20_everyday_crates"
+title = "Everyday crates"
+part = "Crates for work"
+summary = 'The crates that you find in almost every Rust project: data formats, errors, dates, ids, text patterns, money and random numbers.'
+
+[[exercise]]
+id = "serde_basics"
+dir = "01_serde_basics"
+title = "From JSON to structs"
+kind = "fix"
+mode = "test"
+level = 2
+edit = ["serde_basics.rs"]
+concepts = ["Serialize", "Deserialize", "rename_all", "deny_unknown_fields"]
+docs = ["https://serde.rs/derive.html", "https://serde.rs/container-attrs.html"]
+hints = [
+  'The struct needs `Serialize` and `Deserialize` in its derive, and both have to be imported from `serde`.',
+  'The names of the service are in camelCase. There is one attribute for the whole struct, and you have seen its brother in the comment at the top.',
+  'Rules for the whole struct: `#[serde(rename_all = "camelCase", deny_unknown_fields)]`. For the note: `skip_serializing_if = "Option::is_none"`.',
+]
+
+[[exercise]]
+id = "serde_shapes"
+dir = "02_serde_shapes"
+title = "Enums in JSON"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["serde_shapes.rs"]
+concepts = ["tag", "untagged", "flatten", "default", "other"]
+docs = ["https://serde.rs/enum-representations.html", "https://serde.rs/attributes.html"]
+hints = [
+  '`Body` has its variant in the field "type", written in snake_case. `Amount` has no tag at all.',
+  'In the JSON there is no "body": its fields stand directly in the event. Which attribute lifts them one level up?',
+  '`#[serde(default = "first_attempt")]` calls your function `first_attempt` when the field is missing. `#[serde(other)]` belongs directly above `Unknown`.',
+]
+
+[[exercise]]
+id = "anyhow_context"
+dir = "03_anyhow_context"
+title = "Errors that help at 3 am"
+kind = "refactor"
+mode = "test"
+level = 3
+edit = ["anyhow_context.rs"]
+concepts = ["anyhow", "with_context", "bail!", "ensure!"]
+docs = ["https://docs.rs/anyhow/latest/anyhow/", "https://docs.rs/anyhow/latest/anyhow/trait.Context.html"]
+hints = [
+  'Import `anyhow::Context`. It works on Result and on Option, so `ok_or(...)` can go.',
+  'Only `load` knows the path, so the first part of each message belongs there. It has to cover both the reading and the parsing.',
+  'If you move the work for one line into a function of its own, then one `.with_context(|| format!("line {}", i + 1))?` covers all errors of that line.',
+  'Count the lines before you drop the empty ones: first `enumerate`, then `filter`.',
+]
+
+[[exercise]]
+id = "thiserror_library"
+dir = "04_thiserror_library"
+title = "Errors for a library"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["thiserror_library.rs"]
+concepts = ["thiserror", "#[from]", "Error::source"]
+docs = ["https://docs.rs/thiserror/latest/thiserror/", "https://doc.rust-lang.org/std/error/trait.Error.html"]
+hints = [
+  'Add `thiserror::Error` to the derive, and an `#[error("...")]` above every variant.',
+  '`{line}` inserts a field, `{0}` the first unnamed one. `{text:?}` prints a text with quotes.',
+  'The `?` behind `String::from_utf8` needs a conversion. `#[from]` in front of the type in `Encoding` creates it.',
+  '''A `PathBuf` has no `Display`. You can call a method: `#[error("can't open the price list {}", path.display())]`.''',
+]
+
+[[exercise]]
+id = "dates"
+dir = "05_dates"
+title = "The calendar is not simple"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["dates.rs"]
+concepts = ["chrono", "time zones", "Months"]
+docs = ["https://docs.rs/chrono/latest/chrono/", "https://docs.rs/chrono/latest/chrono/struct.Months.html"]
+hints = [
+  '`payment_day`: write down the result after each round of the loop, starting at January 31. What does February do to all the months after it?',
+  '`is_expired`: the word "naive" means that the time zone is gone. Values of type `DateTime` can be compared directly, even with different offsets.',
+  '`nights`: from 22:00 to 08:00 are 10 hours, that is 0 full days. Compare the days in the calendar instead, with `date_naive()`.',
+]
+
+[[exercise]]
+id = "ids"
+dir = "06_ids"
+title = "Which UUID?"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["ids.rs"]
+concepts = ["UUID v4", "UUID v5", "UUID v7"]
+docs = ["https://docs.rs/uuid/latest/uuid/", "https://www.rfc-editor.org/rfc/rfc9562.html"]
+hints = [
+  'Sorted by time, tells nothing, always the same for the same input: these are the three versions from the comment.',
+  '`import_id`: whatever separator you put between the two texts, it could also be inside of one of them. A v5 id can be the namespace for another v5 id.',
+  '`id.get_timestamp()?.to_unix()` gives seconds and nanoseconds. It already returns `None` for ids without a time.',
+]
+
+[[exercise]]
+id = "regexes"
+dir = "07_regexes"
+title = "Patterns that match too much"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["regexes.rs"]
+concepts = ["regex", "LazyLock", "anchors", "capture groups"]
+docs = ["https://docs.rs/regex/latest/regex/#syntax"]
+hints = [
+  'You only need to change the patterns. Look at one failing test at a time, and ask which part of the pattern eats the strange text.',
+  '`^` is the start and `$` the end of the text. A `.` matches any character, `\.` only a dot. `[0-9]` is stricter than `\d`.',
+  '`.+` takes as much as it can. `[^\s&"]+` means: everything except for spaces, `&` and quotes.',
+  'For the request: `\S+` for the path, `[0-9]{3}\b` for the status, and `^` in front.',
+]
+
+[[exercise]]
+id = "itertools_tour"
+dir = "08_itertools_tour"
+title = "More tools for iterators"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["itertools_tour.rs"]
+concepts = ["itertools", "into_group_map", "counts", "coalesce"]
+docs = ["https://docs.rs/itertools/latest/itertools/trait.Itertools.html"]
+hints = [
+  'All four start with `.iter().copied()`. `by_customer` then needs only one more method from the list at the top.',
+  '`top_words`: `counts()`, then `into_iter()`, then sort by the key `(Reverse(count), word)`, with `std::cmp::Reverse`.',
+  '`phases`: `chunk_by` works, but `dedup_with_count()` is shorter. It gives pairs of count and item.',
+  '`page_ranges`: sort, remove duplicates, turn every page into `(page, page)`. Then `coalesce` returns `Ok((a.0, b.1))` if `b` continues `a`, and `Err((a, b))` if not. Finish with `map` and `join(", ")`.',
+]
+
+[[exercise]]
+id = "money"
+dir = "09_money"
+title = "Every cent counts"
+kind = "write tests"
+mode = "mutate"
+level = 3
+edit = ["tests.rs"]
+target = "money.rs"
+concepts = ["rust_decimal", "rounding", "invariants"]
+docs = ["https://docs.rs/rust_decimal/latest/rust_decimal/", "https://docs.rs/rust_decimal/latest/rust_decimal/enum.RoundingStrategy.html"]
+hints = [
+  'Round numbers find no rounding bugs. Look for an amount whose tax is exactly half a cent, and one whose tax is a little less.',
+  'Some ways to round send half a cent to the EVEN neighbour: 0.025 becomes 0.02, but 0.035 becomes 0.04. Which of the two shows the bug?',
+  'Three lines of 0.04 with 10 % tax: calculate the tax for each line, and for the sum. The results are different.',
+  'For `split`, choose an amount with two cents left over, such as 0.05 for three people. And what about 0 people?',
+]
+
+[[exercise]]
+id = "seeded_random"
+dir = "10_seeded_random"
+title = "A shop full of fake orders"
+kind = "project"
+mode = "test"
+level = 3
+edit = ["seeded_random.rs"]
+concepts = ["StdRng", "seeds", "random_range", "test data"]
+docs = ["https://docs.rs/rand/latest/rand/", "https://rust-random.github.io/book/guide-seeding.html"]
+hints = [
+  'You need `rand::rngs::StdRng`, and the traits `rand::{RngExt, SeedableRng}`. For `choose` add `rand::seq::IndexedRandom`.',
+  'Make one order completely before you start with the next one. Otherwise a bigger count changes the first orders.',
+  'The id: `uuid::Builder::from_random_bytes(rng.random()).into_uuid()`. The total: random whole cents, then `Decimal::new(cents, 2)`.',
+  'The status: take a random number from 0 to 99, and `match` it with `0..70`, `70..95` and the rest.',
+]

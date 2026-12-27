@@ -1,0 +1,16 @@
+[package]
+name = "serde_shapes"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "serde_shapes.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true

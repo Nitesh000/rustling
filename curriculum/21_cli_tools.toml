@@ -1,0 +1,139 @@
+id = "21_cli_tools"
+title = "CLI, config & logging"
+part = "Crates for work"
+summary = 'Tools for the command line as professionals write them: arguments, layered settings, structured logs, screens, and tests of the whole program.'
+
+[[exercise]]
+id = "clap_derive_args"
+dir = "01_clap_derive_args"
+title = "Arguments from a struct"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["clap_derive_args.rs"]
+concepts = ["clap", "#[arg]", "value_parser", "environment variables"]
+docs = ["https://docs.rs/clap/latest/clap/_derive/_tutorial/index.html", "https://docs.rs/clap/latest/clap/_derive/index.html"]
+hints = [
+  'A field without `short` or `long` is found by its position. Start with `#[arg(short, long)]` for most of the fields.',
+  'Defaults: `default_value_t = 320` for numbers, `default_value = "thumbs"` for the path. A counter needs `action = clap::ArgAction::Count`.',
+  'The range: `value_parser = clap::value_parser!(u32).range(1..=4096)`. The files: `required = true`. The contradiction: `conflicts_with = "verbose"`.',
+  'For the key: `#[arg(long, env = "THUMBS_API_KEY", hide_env_values = true)]`.',
+]
+
+[[exercise]]
+id = "subcommands"
+dir = "02_subcommands"
+title = "One tool, many verbs"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["subcommands.rs"]
+concepts = ["Subcommand", "ValueEnum", "global options"]
+docs = ["https://docs.rs/clap/latest/clap/_derive/_tutorial/index.html", "https://docs.rs/clap/latest/clap/trait.Subcommand.html"]
+hints = [
+  '`Cli` derives `Parser`, the two command enums derive `Subcommand`, and `Compression` derives `ValueEnum`.',
+  'Both the field `command` and the variant `Server` contain other commands, so both need `#[command(subcommand)]`.',
+  'An option that works everywhere is `global = true`. A field that is neither an Option nor a Vec and has no default is required.',
+  '`parse` puts a name in front: `Cli::try_parse_from(std::iter::once(&"backup").chain(args))`.',
+]
+
+[[exercise]]
+id = "layered_config"
+dir = "03_layered_config"
+title = "Who has the last word?"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["layered_config.rs"]
+concepts = ["figment", "configuration layers", "environment variables"]
+docs = ["https://docs.rs/figment/latest/figment/", "https://12factor.net/config"]
+hints = [
+  'Write the four layers next to each other, from weak to strong, and compare that with the order of the `merge` calls.',
+  '`Env` has a method that turns a separator into nesting: `.split("__")`.',
+  'What does a layer say that contains `port = None`? It should only be merged if there is a port.',
+  '`Toml::file` treats a missing file as empty. Check `path.is_file()` first. A `figment::Error` can be made from a String with `.into()`.',
+]
+
+[[exercise]]
+id = "tracing_events"
+dir = "04_tracing_events"
+title = "Logs that machines can read"
+kind = "refactor"
+mode = "test"
+level = 3
+edit = ["tracing_events.rs"]
+concepts = ["tracing", "structured fields", "log levels"]
+docs = ["https://docs.rs/tracing/latest/tracing/#recording-fields", "https://docs.rs/tracing/latest/tracing/struct.Level.html"]
+hints = [
+  'The fixed message is the last argument of the macro, and the fields stand in front of it: `info!(order_id = order.id, "payment started")`.',
+  'The two kinds of errors have different levels and messages, so the `match` needs an arm for each.',
+  '`error = %e` stores what `Display` prints. With `?e` you would get the `Debug` text.',
+]
+
+[[exercise]]
+id = "spans"
+dir = "05_spans"
+title = "Which request was that?"
+kind = "debug"
+mode = "test"
+level = 4
+edit = ["spans.rs"]
+concepts = ["spans", "#[instrument]", "async", "in_current_span"]
+docs = ["https://docs.rs/tracing/latest/tracing/struct.Span.html#in-asynchronous-code", "https://docs.rs/tracing/latest/tracing/attr.instrument.html"]
+hints = [
+  'In async code, no guard from `enter()` may live across an `.await`. The attribute `#[instrument]` on the async function handles this for you.',
+  'The span should be called "request", but the function is called `handle`: `#[instrument(name = "request")]`.',
+  '''A spawned task doesn't inherit the span. `write_audit().in_current_span()` takes it along, with the trait `tracing::Instrument`.''',
+  'For the login: `skip(password)`, or safer: `#[instrument(skip_all, fields(user = user))]`.',
+]
+
+[[exercise]]
+id = "cli_tests"
+dir = "06_cli_tests"
+title = "Test the whole program"
+kind = "write tests"
+mode = "mutate"
+level = 3
+edit = ["tests.rs"]
+target = "cli_tests.rs"
+concepts = ["assert_cmd", "exit codes", "stdout and stderr"]
+docs = ["https://docs.rs/assert_cmd/latest/assert_cmd/", "https://docs.rs/predicates/latest/predicates/"]
+hints = [
+  'Each `assert()` can check three things: the exit code, stdout and stderr. The two tests that you got check only one of them.',
+  'Compare stdout exactly, with `.stdout("6\n")`. On an error it must be `.stdout("")`.',
+  'Go through the comment at the top of cli_tests.rs, sentence by sentence: empty cells, a file, the number of the line, wrong arguments.',
+  'For the file: give a file AND something else on stdin, then you see which one is used. Test no arguments and three arguments, both with `.code(2)`.',
+]
+
+[[exercise]]
+id = "terminal_ui"
+dir = "07_terminal_ui"
+title = "Programs with a screen"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["terminal_ui.rs"]
+concepts = ["ratatui", "TestBackend", "state and drawing"]
+docs = ["https://docs.rs/ratatui/latest/ratatui/", "https://docs.rs/ratatui/latest/ratatui/widgets/struct.List.html"]
+hints = [
+  'Begin with `on_key`: a `match` on `KeyCode::Up`, `KeyCode::Down`, `KeyCode::Char(...)`. Think of the empty list, there `builds[selected]` would crash.',
+  'The box is `Block::bordered().title(" Builds ")`, and you give it to the list with `.block(...)`. The arrow is `.highlight_symbol("> ")`.',
+  'Make a `ListState::default().with_selected(Some(self.selected))` and draw the list with `frame.render_stateful_widget(list, area, &mut state)`. The scrolling comes for free.',
+]
+
+[[exercise]]
+id = "todo_cli"
+dir = "08_todo_cli"
+title = "A tool that you would use"
+kind = "project"
+mode = "test"
+level = 4
+edit = ["todo_cli.rs"]
+concepts = ["clap", "serde_json", "anyhow", "atomic writes"]
+docs = ["https://rust-cli.github.io/book/index.html", "https://docs.rs/tempfile/latest/tempfile/struct.NamedTempFile.html"]
+hints = [
+  'Start small: a `Cli` with `--file` and the subcommand `add`, an `Item` with serde derives, and a function each for loading and saving. The tests come alive one by one.',
+  'If the file stores only the items, the highest id gets lost when its item is removed. Store the last id too: `struct Todo { last_id: u32, items: Vec<Item> }`.',
+  'When loading, only `ErrorKind::NotFound` means "empty list". Return all other errors, with the path as context.',
+  'When saving: `NamedTempFile::new_in(folder)`, write, then `persist(path)`. The folder is `path.parent()`, but for "todo.json" that is an empty path, and you need "." then.',
+]

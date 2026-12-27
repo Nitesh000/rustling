@@ -1,0 +1,12 @@
+[package]
+name = "tiny_vm"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "tiny_vm.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

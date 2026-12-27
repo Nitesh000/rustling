@@ -1,0 +1,12 @@
+[package]
+name = "fixed_point"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "fixed_point.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

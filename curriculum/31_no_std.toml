@@ -1,0 +1,108 @@
+id = "31_no_std"
+title = "Inside Rust & no_std"
+part = "Deep Rust"
+summary = 'Rust for places without an operating system, and a look at what the compiler makes of your types.'
+
+[[exercise]]
+id = "no_std_core"
+dir = "01_no_std_core"
+title = "Rust without an operating system"
+kind = "fix"
+mode = "test"
+level = 3
+edit = ["no_std_core.rs"]
+concepts = ["#![no_std]", "core", "alloc"]
+docs = ["https://docs.rust-embedded.org/book/intro/no-std.html", "https://doc.rust-lang.org/alloc/index.html"]
+hints = [
+  'Replace `std::` by `core::` where the thing needs no memory (`fmt`, `error`), and by `alloc::` where it does. `alloc` needs the line `extern crate alloc;` first.',
+  'In a normal program, `String`, `Vec`, `format!` and `.to_string()` are imported for you. Here you import them: `alloc::string::{String, ToString}`, `alloc::vec::Vec`, `alloc::format`.',
+  'There is no HashMap in `alloc`, because it needs random numbers from the system. Which other map is there?',
+  '`f64::sqrt` is missing too. Whole numbers have `isqrt()`. Use `u64`, because the squares are big.',
+]
+
+[[exercise]]
+id = "fixed_point"
+dir = "02_fixed_point"
+title = "Fractions without floats"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["fixed_point.rs"]
+concepts = ["fixed point", "saturating arithmetic", "rounding"]
+docs = ["https://doc.rust-lang.org/std/primitive.i32.html#method.saturating_add", "https://doc.rust-lang.org/std/fmt/index.html"]
+hints = [
+  'Calculate in `i64`. A small helper that brings an `i64` back to `Fixed` with `clamp` makes `mul` and `checked_div` short.',
+  '`>> 16` divides by 65536 and rounds down. If you add half a unit first (`1 << 15`), it rounds to the nearest.',
+  'For a division it is the other way round: shift the first number LEFT by 16 before you divide.',
+  'Display: take the sign off with `unsigned_abs()`, calculate the thousandths as one whole number, and print `{}.{:03}` of it divided by 1000 and the rest.',
+]
+
+[[exercise]]
+id = "ring_buffer"
+dir = "03_ring_buffer"
+title = "The last few bytes"
+kind = "write tests"
+mode = "mutate"
+level = 3
+edit = ["tests.rs"]
+target = "ring_buffer.rs"
+concepts = ["ring buffers", "const generics", "testing against a model"]
+docs = ["https://doc.rust-lang.org/std/collections/struct.VecDeque.html", "https://docs.rust-embedded.org/book/intro/no-std.html"]
+hints = [
+  'Fill the ring to exactly `N` bytes, then add one more. Check what `push` returns, the length, and the whole content.',
+  'Take bytes out and put new ones in, until the content goes around the end of the array. Only then does the `% N` matter.',
+  '`clear` on a full ring, and a `Ring::<0>`, are two cases of their own.',
+  'A stronger idea: do the same hundreds of steps with a `Ring` and with a `VecDeque`, and compare them after each step.',
+]
+
+[[exercise]]
+id = "typed_gpio"
+dir = "04_typed_gpio"
+title = "Pins that can't be used wrongly"
+kind = "complete"
+mode = "test"
+doctest = true
+level = 4
+edit = ["typed_gpio.rs"]
+concepts = ["registers", "bit masks", "typestate", "PhantomData"]
+docs = ["https://docs.rust-embedded.org/book/static-guarantees/typestate-programming.html", "https://doc.rust-lang.org/std/marker/struct.PhantomData.html"]
+hints = [
+  'The mask of a pin is `1 << self.number`. `|` with the mask switches a bit on, `&` with `!mask` switches it off, `^` changes it.',
+  'A new pin in another mode has the same `registers` and `number`, and `mode: PhantomData`.',
+  'In `into_output`, set the voltage to low BEFORE you change the direction.',
+  '''For the second part, use separate blocks: `impl<'a> Pin<'a, Input>` with `into_output` and `is_high`, and `impl<'a> Pin<'a, Output>` with all the others.''',
+]
+
+[[exercise]]
+id = "dyn_layout"
+dir = "05_dyn_layout"
+title = "What the compiler makes of it"
+kind = "predict"
+mode = "test"
+level = 4
+edit = ["dyn_layout.rs"]
+concepts = ["fat pointers", "vtables", "monomorphization", "closures"]
+docs = ["https://doc.rust-lang.org/reference/type-layout.html", "https://doc.rust-lang.org/book/ch18-02-trait-objects.html"]
+hints = [
+  'For each pointer, ask: does the compiler know the size of the thing behind it? If yes, the pointer is one word. If not, it is two.',
+  '`Option<Box<...>>` is as big as the Box alone, as you saw in memory_layout.',
+  'A closure is a struct with its captured values as fields. How big is a struct without fields?',
+  'The code of a generic function is copied for each type, but its `static` exists only once. And `where Self: Sized` excludes `dyn Show`.',
+]
+
+[[exercise]]
+id = "tiny_vm"
+dir = "06_tiny_vm"
+title = "A computer in a few hundred bytes"
+kind = "project"
+mode = "test"
+level = 5
+edit = ["tiny_vm.rs"]
+concepts = ["virtual machines", "untrusted input", "const generics", "no_std"]
+docs = ["https://doc.rust-lang.org/std/primitive.slice.html#method.first_chunk", "https://docs.rust-embedded.org/book/intro/no-std.html"]
+hints = [
+  'Begin with the helpers `push` and `pop`, which return a `Result` with a `FaultKind`. Then write the loop with HALT, PUSH and ADD, and add the other instructions one by one.',
+  'Let one function execute a single instruction and return a `FaultKind` on an error. The loop around it adds the position with `map_err`.',
+  'For the bytes behind an instruction: `program.get(at..).and_then(|rest| rest.first_chunk::<4>())` gives an `Option<&[u8; 4]>`, and `i32::from_le_bytes` makes a number of it.',
+  'Whatever could panic needs a replacement: `wrapping_add`, `wrapping_div` after a check for 0, `get` and `get_mut` instead of an index, `checked_sub` for the fuel and the length.',
+]

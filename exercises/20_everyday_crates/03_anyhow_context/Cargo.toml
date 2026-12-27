@@ -1,0 +1,18 @@
+[package]
+name = "anyhow_context"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "anyhow_context.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+anyhow.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

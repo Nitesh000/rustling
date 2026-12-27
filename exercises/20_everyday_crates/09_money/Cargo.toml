@@ -1,0 +1,15 @@
+[package]
+name = "money"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "money.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+rust_decimal.workspace = true

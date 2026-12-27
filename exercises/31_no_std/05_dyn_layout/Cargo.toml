@@ -1,0 +1,12 @@
+[package]
+name = "dyn_layout"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "dyn_layout.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

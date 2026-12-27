@@ -1,0 +1,12 @@
+[package]
+name = "no_std_core"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "no_std_core.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

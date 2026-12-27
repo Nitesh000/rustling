@@ -1,0 +1,12 @@
+[package]
+name = "ring_buffer"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "ring_buffer.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

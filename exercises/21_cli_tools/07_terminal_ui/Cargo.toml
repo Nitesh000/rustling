@@ -1,0 +1,15 @@
+[package]
+name = "terminal_ui"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "terminal_ui.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+ratatui.workspace = true
