@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="land">
+{% include "nav.html" %}
+<div class="wrap hero">
+<div class="logo" role="img" aria-label="Rustling, with Ferris the crab drawn in text">
+<pre class="crab" aria-hidden="true">{{ crab }}</pre>
+<pre class="letters" aria-hidden="true">{{ lettering }}</pre>
+</div>
+<div class="pitch">
+<h1>Learn Rust by repairing broken programs</h1>
+<p class="lead">{{ total }} exercises in your own editor. The first one is missing a quote. The last ones are a load balancer, a Redis server and a key-value store that survives losing a machine.</p>
+</div>
+<div class="install">
+<pre class="cmd" data-copy><code>git clone {{ repo }}
+cd rustling
+cargo run</code></pre>
+<p>You need <a href="https://www.rust-lang.org/tools/install">Rust 1.94 or newer</a> and Git. Nothing else.</p>
+</div>
+</div>
+{% include "coast.svg" %}
+</header>
+<main id="main">
+<section class="wrap" aria-labelledby="demo-title">
+<h2 id="demo-title">Every error is a small lesson</h2>
+<p class="intro">Rust refuses this program. Read it first: can you see why?</p>
+<div class="demo">
+<figure class="code">
+<figcaption>What you wrote</figcaption>
+<pre tabindex="0" aria-label="Program"><code>{% for line in demo %}<span class="line{{ ' bad' if loop.index == 4 }}">{{ line|safe }}
+</span>{% endfor %}</code></pre>
+</figure>
+<figure class="code">
+<figcaption>What the compiler says</figcaption>
+<pre tabindex="0" aria-label="Compiler output"><code><b class="err">error[E0502]</b><b>: cannot borrow `scores` as mutable
+because it is also borrowed as immutable</b>
+  |
+3 |     let best = &amp;scores[0];
+  |                 <i>------ immutable borrow occurs here</i>
+4 |     scores.push(99);
+  |     <b class="err">^^^^^^^^^^^^^^^ mutable borrow occurs here</b>
+5 |     println!("The best score is {best}");
+  |                                  <i>---- immutable
+  |                          borrow later used here</i></code></pre>
+</figure>
+<div class="plain">
+<h3>In plain English</h3>
+<p><code>scores</code> is borrowed twice at the same time, once to read and once to change it. Changing data that someone is still reading isn't allowed.</p>
+<p>Finish reading before you change it: move the last use of the first borrow up, copy or clone what you need, or collect the changes and apply them afterwards.</p>
+<p class="why">Why so strict? <code>push</code> may move all the numbers to a bigger place in memory. <code>best</code> would then point at nothing. In C++ this compiles and sometimes crashes.</p>
+</div>
+</div>
+</section>
+
+<section class="wrap" id="start" aria-labelledby="start-title">
+<h2 id="start-title">Get started</h2>
+<ol class="steps">
+<li><strong>Clone and run.</strong> The three commands above open the dashboard. It shows the whole course and where you are in it.</li>
+<li><strong>Open your exercise.</strong> Press <kbd>c</kbd> to continue, then open the file it names in your editor. The comment at the top explains the idea and your task.</li>
+<li><strong>Edit and save.</strong> Rustling checks every save. When it turns green, press <kbd>n</kbd> for the next one. <kbd>h</kbd> gives you a hint.</li>
+</ol>
+{% if dashboard %}
+<figure class="shot"><img src="dashboard.png" width="{{ dashboard.width }}" height="{{ dashboard.height }}" alt="The dashboard in a terminal, with the chapters and their progress next to the selected exercise">
+<figcaption>The dashboard</figcaption></figure>
+{% endif %}
+{% if workbench %}
+<figure class="shot"><img src="workbench.png" loading="lazy" width="{{ workbench.width }}" height="{{ workbench.height }}" alt="An exercise in the terminal: the line with the mistake, what the compiler says and what it means">
+<figcaption>An exercise that doesn't pass yet</figcaption></figure>
+{% endif %}
+<p>Prefer plain commands? <code>cargo run -- check</code>, <code>hint</code>, <code>solution</code> and <code>next</code> work without the dashboard. The <a href="{{ repo }}#commands">README</a> lists them all.</p>
+</section>
+
+<section class="wrap" aria-labelledby="kinds-title">
+<h2 id="kinds-title">Chart symbols</h2>
+<p class="intro">There are eight kinds of exercise, because at work you do more than fill in blanks.</p>
+<dl class="legend">
+{% for name, job, count in kinds %}
+<div><dt><svg class="sym"><use href="#k-{{ name|replace(' ', '-') }}"/></svg>{{ name }}{% if count %} <span class="count">{{ count }}</span>{% endif %}</dt><dd>{{ job }}</dd></div>
+{% endfor %}
+</dl>
+</section>
+
+<section class="wrap" aria-labelledby="crates-title">
+<h2 id="crates-title">Crates you'll learn by using them</h2>
+<p class="intro">These are the libraries that Rust teams put in production. Databases run in memory and servers run inside the tests, so there is nothing to install.</p>
+<dl class="crates">
+{% for group, names in crates %}
+<div><dt>{{ group }}</dt><dd>{% for name in names %}<a href="https://docs.rs/{{ name }}">{{ name }}</a>{% if not loop.last %} {% endif %}{% endfor %}</dd></div>
+{% endfor %}
+</dl>
+</section>
+
+<section id="course" aria-labelledby="course-title">
+<div class="wrap">
+<h2 id="course-title">The course goes deep</h2>
+<p class="intro">{{ chapters|length }} chapters in the order you need them. The seabed below is drawn from the difficulty of their exercises.</p>
+</div>
+<div class="profile" aria-hidden="true">
+<svg viewBox="0 0 1200 300" preserveAspectRatio="none" focusable="false">
+<defs><linearGradient id="sea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="sea0"/><stop offset="1" class="sea1"/></linearGradient></defs>
+<rect y="30" width="1200" height="270" fill="url(#sea)"/>
+{% for p in profile.parts %}<path class="divide" d="M{{ p.x - 14 }} 30V300"/>{% endfor %}
+<path class="bed" d="{{ profile.bed }}"/>
+<path class="level" d="M0 30H1200"/>
+</svg>
+{% for p in profile.parts %}<span class="stretch" style="left:{{ (p.x - 8) / 12 }}%">{{ p.name }}</span>{% endfor %}
+{% for s in profile.soundings %}<span class="mark" style="left:{{ s.x / 12 }}%;top:{{ s.y / 3 }}%">{{ s.number }}</span>{% endfor %}
+</div>
+<div class="wrap search" hidden>
+<label for="q">Find an exercise</label>
+<input id="q" type="search" placeholder="lifetimes, axum, deadlock ..." autocomplete="off" spellcheck="false">
+<p id="found" role="status"></p>
+</div>
+{% for part in parts %}
+<section class="band d{{ [loop.index0, 5]|min }}" aria-label="{{ part }}">
+<div class="wrap">
+<h3>{{ part }}</h3>
+<ol>
+{% for ch in chapters if ch.part == part %}
+<li class="ch" value="{{ ch.number }}">
+<a class="to" href="learn/{{ ch.slug }}/"><span class="num">{{ ch.number }}</span>{{ ch.title }}</a>
+<p>{{ ch.summary_html|safe }}</p>
+<details><summary>{{ ch.exercises|length }} exercise{{ 's' if ch.exercises|length != 1 }}</summary>
+<ul>
+{% for e in ch.exercises %}
+<li data-find="{{ e.id }} {{ e.kind }} {{ e.concepts|join(' ') }}"><a href="learn/{{ ch.slug }}/#{{ e.id }}">{{ e.title }}</a></li>
+{% endfor %}
+</ul></details>
+</li>
+{% endfor %}
+</ol>
+</div>
+</section>
+{% endfor %}
+</section>
+
+<section class="floor" aria-labelledby="faq-title">
+<div class="wrap">
+<h2 id="faq-title">Questions</h2>
+<div class="faq">
+{% for q, a in faq %}
+<details><summary>{{ q }}</summary><p>{{ a }}</p></details>
+{% endfor %}
+</div>
+</div>
+</section>
+</main>
+{% endblock %}

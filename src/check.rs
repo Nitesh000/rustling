@@ -4,8 +4,8 @@ use std::collections::BTreeSet;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail};
@@ -49,10 +49,20 @@ pub enum Outcome {
     /// It doesn't compile. Errors come first.
     Build(Vec<Diagnostic>),
     /// The program printed something else.
-    Output { want: String, got: String },
+    Output {
+        want: String,
+        got: String,
+    },
     /// The program or a test binary crashed.
-    Crash { status: String, stdout: String, stderr: String },
-    Tests { passed: usize, failed: Vec<Failure> },
+    Crash {
+        status: String,
+        stdout: String,
+        stderr: String,
+    },
+    Tests {
+        passed: usize,
+        failed: Vec<Failure>,
+    },
     /// The learner's tests pass on the real code but miss planted bugs.
     Mutants(Vec<Mutant>),
     /// The learner's tests fail on correct code.
@@ -83,6 +93,9 @@ impl Report {
     }
 }
 
+/// The last line that Cargo printed, to show while it works.
+pub type Live = Arc<Mutex<String>>;
+
 /// How long an exercise may run (not counting compilation).
 const TIME_LIMIT: Duration = Duration::from_secs(30);
 
@@ -93,6 +106,7 @@ pub struct Checker {
     mutants: PathBuf,
     scratch: PathBuf,
     cancel: Arc<AtomicBool>,
+    live: Live,
     raw: String,
 }
 
@@ -114,6 +128,7 @@ impl Checker {
             scratch: target.with_file_name("mutants"),
             target,
             cancel: Arc::default(),
+            live: Live::default(),
             raw: String::new(),
         }
     }
@@ -121,6 +136,12 @@ impl Checker {
     /// Setting this flag stops the check as soon as possible.
     pub fn cancel_flag(mut self, flag: Arc<AtomicBool>) -> Checker {
         self.cancel = flag;
+        self
+    }
+
+    /// Cargo's progress goes here.
+    pub fn live(mut self, live: Live) -> Checker {
+        self.live = live;
         self
     }
 
@@ -163,10 +184,15 @@ impl Checker {
             }
         }
         if e.clippy {
-            let built = self.cargo(&ws, e, &["clippy", "--all-targets"], &["--", "-D", "warnings"])?;
+            let built =
+                self.cargo(&ws, e, &["clippy", "--all-targets"], &["--", "-D", "warnings"])?;
             let mine: Vec<_> = built.diagnostics;
             if !built.ok {
-                return Ok(if mine.is_empty() { Outcome::Cargo(built.stderr) } else { Outcome::Clippy(mine) });
+                return Ok(if mine.is_empty() {
+                    Outcome::Cargo(built.stderr)
+                } else {
+                    Outcome::Clippy(mine)
+                });
             }
         }
         Ok(Outcome::Passed)
@@ -177,15 +203,17 @@ impl Checker {
         if let Some(bad) = built.problem(report) {
             return Ok(bad);
         }
-        let Some(exe) = built.executables.first() else {
-            bail!("{} has no program to run", e.id)
-        };
+        let Some(exe) = built.executables.first() else { bail!("{} has no program to run", e.id) };
         let out = self.execute(Command::new(exe).args(&e.args), &pkg_dir(ws, e), &e.stdin)?;
         let Some(out) = out else { return Ok(Outcome::TimedOut(TIME_LIMIT)) };
         self.log(&out.stdout);
         self.log(&out.stderr);
         if !out.ok {
-            return Ok(Outcome::Crash { status: out.status, stdout: out.stdout, stderr: out.stderr });
+            return Ok(Outcome::Crash {
+                status: out.status,
+                stdout: out.stdout,
+                stderr: out.stderr,
+            });
         }
         if tidy(&out.stdout) != tidy(&e.expect) {
             return Ok(Outcome::Output { want: tidy(&e.expect), got: tidy(&out.stdout) });
@@ -208,7 +236,11 @@ impl Checker {
             let (passed, bad) = parse_tests(&out.stdout);
             report.tests_passed += passed;
             if !out.ok && bad.is_empty() {
-                return Ok(Outcome::Crash { status: out.status, stdout: out.stdout, stderr: out.stderr });
+                return Ok(Outcome::Crash {
+                    status: out.status,
+                    stdout: out.stdout,
+                    stderr: out.stderr,
+                });
             }
             failed.extend(bad);
         }
@@ -229,7 +261,14 @@ impl Checker {
 
     fn run_doctests(&mut self, ws: &Path, e: &Exercise, report: &mut Report) -> Result<Outcome> {
         let mut cmd = self.command(ws, e, &["test", "--doc"]);
-        let Some(out) = run_limited(&mut cmd, "", Duration::from_secs(300), &self.cancel)? else {
+        let Some(out) = run_limited(
+            &mut cmd,
+            "",
+            Duration::from_secs(300),
+            &self.cancel,
+            Some(self.live.clone()),
+        )?
+        else {
             return Ok(Outcome::TimedOut(TIME_LIMIT));
         };
         self.log(&out.stdout);
@@ -282,14 +321,22 @@ impl Checker {
             if self.cancel.load(Ordering::Relaxed) {
                 return Ok(Outcome::Cancelled);
             }
-            let description =
-                code.lines().next().unwrap_or_default().trim_start_matches(['/', '!', ' ']).to_string();
+            let description = code
+                .lines()
+                .next()
+                .unwrap_or_default()
+                .trim_start_matches(['/', '!', ' '])
+                .to_string();
             results.push(Mutant { description, caught });
         }
         if results.is_empty() {
             bail!("{} has no planted bugs", e.id);
         }
-        Ok(if results.iter().all(|m| m.caught) { Outcome::Passed } else { Outcome::Mutants(results) })
+        Ok(if results.iter().all(|m| m.caught) {
+            Outcome::Passed
+        } else {
+            Outcome::Mutants(results)
+        })
     }
 
     fn command(&self, ws: &Path, e: &Exercise, args: &[&str]) -> Command {
@@ -302,7 +349,10 @@ impl Checker {
         // `cargo run` sets variables for its own package that would confuse ours.
         for (key, _) in std::env::vars_os() {
             let k = key.to_string_lossy();
-            if k.starts_with("CARGO_PKG_") || k.starts_with("CARGO_MANIFEST_") || k == "CARGO_BIN_NAME" {
+            if k.starts_with("CARGO_PKG_")
+                || k.starts_with("CARGO_MANIFEST_")
+                || k == "CARGO_BIN_NAME"
+            {
                 cmd.env_remove(&key);
             }
         }
@@ -315,8 +365,14 @@ impl Checker {
     fn cargo(&mut self, ws: &Path, e: &Exercise, args: &[&str], tail: &[&str]) -> Result<Built> {
         let mut cmd = self.command(ws, e, args);
         cmd.arg("--message-format=json-diagnostic-rendered-ansi").args(tail);
-        let out = run_limited(&mut cmd, "", Duration::from_secs(1800), &self.cancel)?
-            .context("Cargo took more than half an hour")?;
+        let out = run_limited(
+            &mut cmd,
+            "",
+            Duration::from_secs(1800),
+            &self.cancel,
+            Some(self.live.clone()),
+        )?
+        .context("Cargo took more than half an hour")?;
         let mut built = Built { ok: out.ok, stderr: out.stderr, ..Built::default() };
         for line in out.stdout.lines() {
             let Ok(msg) = serde_json::from_str::<Value>(line) else { continue };
@@ -348,7 +404,7 @@ impl Checker {
 
     fn execute(&self, cmd: &mut Command, dir: &Path, stdin: &str) -> Result<Option<Output>> {
         cmd.current_dir(dir).env("CARGO_MANIFEST_DIR", dir).env_remove("RUST_BACKTRACE");
-        run_limited(cmd, stdin, TIME_LIMIT, &self.cancel)
+        run_limited(cmd, stdin, TIME_LIMIT, &self.cancel, None)
     }
 
     fn log(&mut self, text: &str) {
@@ -401,7 +457,8 @@ fn diagnostic(m: &Value) -> Option<Diagnostic> {
     let spans = m["spans"].as_array()?;
     let message = m["message"].as_str()?.to_string();
     // "aborting due to 2 previous errors", "3 warnings emitted"
-    if spans.is_empty() && (message.starts_with("aborting due to") || message.ends_with("emitted")) {
+    if spans.is_empty() && (message.starts_with("aborting due to") || message.ends_with("emitted"))
+    {
         return None;
     }
     let span = spans.iter().find(|s| s["is_primary"] == true);
@@ -442,7 +499,8 @@ fn parse_tests(stdout: &str) -> (usize, Vec<Failure>) {
     let mut outputs: Vec<Failure> = vec![];
     let mut current: Option<Failure> = None;
     for line in stdout.lines() {
-        if let Some(name) = line.strip_prefix("---- ").and_then(|l| l.strip_suffix(" stdout ----")) {
+        if let Some(name) = line.strip_prefix("---- ").and_then(|l| l.strip_suffix(" stdout ----"))
+        {
             outputs.extend(current.take());
             current = Some(Failure { name: name.to_string(), output: String::new() });
         } else if line == "failures:" || line.starts_with("test result:") {
@@ -478,7 +536,13 @@ struct Output {
 }
 
 /// Runs a command with a time limit. `None` means it was stopped.
-fn run_limited(cmd: &mut Command, stdin: &str, limit: Duration, cancel: &AtomicBool) -> Result<Option<Output>> {
+fn run_limited(
+    cmd: &mut Command,
+    stdin: &str,
+    limit: Duration,
+    cancel: &AtomicBool,
+    live: Option<Live>,
+) -> Result<Option<Output>> {
     let mut child = cmd
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -489,8 +553,8 @@ fn run_limited(cmd: &mut Command, stdin: &str, limit: Duration, cancel: &AtomicB
         let text = stdin.to_string();
         std::thread::spawn(move || pipe.write_all(text.as_bytes()));
     }
-    let stdout = drain(child.stdout.take().expect("stdout is piped"));
-    let stderr = drain(child.stderr.take().expect("stderr is piped"));
+    let stdout = drain(child.stdout.take().expect("stdout is piped"), None);
+    let stderr = drain(child.stderr.take().expect("stderr is piped"), live);
     let start = Instant::now();
     let mut pause = Duration::from_millis(1);
     let status = loop {
@@ -507,8 +571,8 @@ fn run_limited(cmd: &mut Command, stdin: &str, limit: Duration, cancel: &AtomicB
     Ok(Some(Output {
         ok: status.success(),
         status: status.to_string(),
-        stdout: stdout.join().unwrap_or_default(),
-        stderr: stderr.join().unwrap_or_default(),
+        stdout: stdout.finish(),
+        stderr: stderr.finish(),
     }))
 }
 
@@ -517,21 +581,45 @@ fn stop(child: &mut Child) {
     let _ = child.wait();
 }
 
-/// Reads a pipe to its end, but keeps only the first megabyte: a program in an
-/// endless loop can print faster than anyone wants to read.
-fn drain(mut pipe: impl Read + Send + 'static) -> std::thread::JoinHandle<String> {
-    std::thread::spawn(move || {
-        let mut kept = Vec::new();
+/// A pipe that a thread reads to its end.
+struct Drain {
+    kept: Arc<Mutex<Vec<u8>>>,
+    thread: std::thread::JoinHandle<()>,
+}
+
+impl Drain {
+    /// A process that the exercise left behind can keep the pipe open for ever,
+    /// so this doesn't wait long.
+    fn finish(self) -> String {
+        let start = Instant::now();
+        while !self.thread.is_finished() && start.elapsed() < Duration::from_secs(2) {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        String::from_utf8_lossy(&self.kept.lock().expect("no panic while locked")).into_owned()
+    }
+}
+
+/// Keeps only the first megabytes: a program in an endless loop can print
+/// faster than anyone wants to read.
+fn drain(mut pipe: impl Read + Send + 'static, live: Option<Live>) -> Drain {
+    let kept = Arc::new(Mutex::new(Vec::new()));
+    let shared = kept.clone();
+    let thread = std::thread::spawn(move || {
         let mut buf = [0; 16 * 1024];
-        let mut total = 0;
         while let Ok(n @ 1..) = pipe.read(&mut buf) {
-            total += n;
-            if total <= 8 << 20 {
+            let mut kept = shared.lock().expect("no panic while locked");
+            if kept.len() < 8 << 20 {
                 kept.extend_from_slice(&buf[..n]);
             }
+            if let Some(live) = &live {
+                let text = String::from_utf8_lossy(&buf[..n]);
+                if let Some(line) = text.lines().rfind(|l| !l.trim().is_empty()) {
+                    *live.lock().expect("no panic while locked") = line.trim().to_string();
+                }
+            }
         }
-        String::from_utf8_lossy(&kept).into_owned()
-    })
+    });
+    Drain { kept, thread }
 }
 
 fn mutant_files(dir: &Path) -> Result<Vec<PathBuf>> {
@@ -561,7 +649,8 @@ pub fn overlay(src: &Path, dst: &Path, exercises: &[&Exercise]) -> Result<()> {
 
 pub fn copy_tree(src: &Path, dst: &Path) -> Result<()> {
     std::fs::create_dir_all(dst)?;
-    let entries = std::fs::read_dir(src).with_context(|| format!("can't read {}", src.display()))?;
+    let entries =
+        std::fs::read_dir(src).with_context(|| format!("can't read {}", src.display()))?;
     for entry in entries {
         let entry = entry?;
         let to = dst.join(entry.file_name());

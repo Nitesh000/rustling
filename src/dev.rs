@@ -16,7 +16,11 @@ fn select<'a>(c: &'a Course, filters: &[String]) -> Result<Vec<&'a Exercise>> {
         .filter(|e| {
             filters.is_empty()
                 || filters.iter().any(|f| {
-                    if c.exercises.iter().any(|x| x.id == *f) { e.id == *f } else { e.path.contains(f.as_str()) }
+                    if c.exercises.iter().any(|x| x.id == *f) {
+                        e.id == *f
+                    } else {
+                        e.path.contains(f.as_str())
+                    }
                 })
         })
         .collect();
@@ -60,7 +64,10 @@ pub fn verify(c: &Course, filters: &[String], solutions_only: bool) -> Result<()
             let report = Checker::in_workspace(c, dst).check(e);
             match (kind, report.passed()) {
                 ("exercises", true) => {
-                    println!("✗ {:<18} the exercise already passes, there is nothing to solve", e.id);
+                    println!(
+                        "✗ {:<18} the exercise already passes, there is nothing to solve",
+                        e.id
+                    );
                     bad += 1;
                 }
                 ("exercises", false) => {
@@ -73,11 +80,19 @@ pub fn verify(c: &Course, filters: &[String], solutions_only: bool) -> Result<()
                 (_, true) => {
                     println!("✓ {:<18} solution passes in {:.1?}", e.id, report.took);
                     for w in &report.warnings {
-                        println!("  warning in the solution: {} ({}:{})", w.message, w.file, w.line);
+                        println!(
+                            "  warning in the solution: {} ({}:{})",
+                            w.message, w.file, w.line
+                        );
                     }
                 }
                 (_, false) => {
-                    println!("✗ {:<18} the solution fails: {}\n{}", e.id, summary(&report.outcome), report.raw);
+                    println!(
+                        "✗ {:<18} the solution fails: {}\n{}",
+                        e.id,
+                        summary(&report.outcome),
+                        report.raw
+                    );
                     bad += 1;
                 }
             }
@@ -106,19 +121,41 @@ fn summary(o: &Outcome) -> String {
     match o {
         Outcome::Passed => "passed".into(),
         Outcome::Build(d) => {
-            let codes: Vec<_> = d.iter().map(|d| if d.code.is_empty() { &d.message } else { &d.code }).collect();
-            format!("doesn't compile ({})", codes.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", "))
+            let codes: Vec<_> =
+                d.iter().map(|d| if d.code.is_empty() { &d.message } else { &d.code }).collect();
+            format!(
+                "doesn't compile ({})",
+                codes.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", ")
+            )
         }
         Outcome::Output { .. } => "prints the wrong text".into(),
         Outcome::Crash { status, .. } => format!("crashes ({status})"),
-        Outcome::Tests { passed, failed } => format!("{} test(s) fail, {passed} pass", failed.len()),
-        Outcome::Mutants(m) => format!("{} of {} planted bugs escape", m.iter().filter(|m| !m.caught).count(), m.len()),
+        Outcome::Tests { passed, failed } => {
+            format!("{} test(s) fail, {passed} pass", failed.len())
+        }
+        Outcome::Mutants(m) => {
+            format!("{} of {} planted bugs escape", m.iter().filter(|m| !m.caught).count(), m.len())
+        }
         Outcome::TestsRejectCorrectCode(f) => format!("{} test(s) fail on correct code", f.len()),
         Outcome::Clippy(d) => format!("Clippy has {} complaint(s)", d.len()),
         Outcome::TimedOut(_) => "takes too long".into(),
         Outcome::Cargo(_) => "Cargo fails".into(),
         Outcome::Cancelled => "cancelled".into(),
     }
+}
+
+/// `dev lint`: only what can be found without compiling.
+pub fn lint_only(c: &Course, filters: &[String]) -> Result<()> {
+    let chosen = select(c, filters)?;
+    let problems = lint(c, &chosen);
+    for p in &problems {
+        println!("✗ {p}");
+    }
+    if !problems.is_empty() {
+        bail!("{} problem(s)", problems.len());
+    }
+    println!("No mistakes found in {} exercise(s).", chosen.len());
+    Ok(())
 }
 
 /// Mistakes in the curriculum that can be found without compiling.
@@ -131,7 +168,18 @@ pub fn lint(c: &Course, chosen: &[&Exercise]) -> Vec<String> {
     {
         crates.extend(deps.keys().cloned());
     }
-    for name in ["std", "core", "alloc", "test", "tests", "proc_macro", "build", "deps", "examples", "incremental"] {
+    for name in [
+        "std",
+        "core",
+        "alloc",
+        "test",
+        "tests",
+        "proc_macro",
+        "build",
+        "deps",
+        "examples",
+        "incremental",
+    ] {
         crates.insert(name.to_string());
     }
     for e in chosen {
@@ -167,7 +215,9 @@ pub fn lint(c: &Course, chosen: &[&Exercise]) -> Vec<String> {
         }
         let manifest = std::fs::read_to_string(c.dir(e).join("Cargo.toml")).unwrap_or_default();
         match manifest.parse::<toml::Table>() {
-            Ok(t) if t.get("package").and_then(|p| p.get("name")).and_then(|n| n.as_str()) == Some(&e.id) => {}
+            Ok(t)
+                if t.get("package").and_then(|p| p.get("name")).and_then(|n| n.as_str())
+                    == Some(&e.id) => {}
             _ => say("Cargo.toml is missing, broken, or its package name isn't the id".into()),
         }
         for f in &e.edit {
@@ -201,7 +251,8 @@ pub fn snapshot(c: &Course, check: bool) -> Result<()> {
     for e in &c.exercises {
         for f in &e.edit {
             let src = c.dir(e).join(f);
-            let data = std::fs::read(&src).with_context(|| format!("can't read {}", src.display()))?;
+            let data =
+                std::fs::read(&src).with_context(|| format!("can't read {}", src.display()))?;
             wanted.insert(c.originals_dir(e).join(f), data);
         }
     }
@@ -218,7 +269,10 @@ pub fn snapshot(c: &Course, check: bool) -> Result<()> {
     }
     if check {
         if !stale.is_empty() {
-            bail!("run `cargo run -- dev snapshot`, these are out of date:\n  {}", stale.join("\n  "));
+            bail!(
+                "run `cargo run -- dev snapshot`, these are out of date:\n  {}",
+                stale.join("\n  ")
+            );
         }
         println!("Originals and README are up to date.");
         return Ok(());
@@ -248,12 +302,15 @@ fn with_table(readme: &str, table: &str) -> String {
 }
 
 fn course_table(c: &Course) -> String {
-    let mut out = format!("**{} exercises in {} chapters.**\n", c.exercises.len(), c.chapters.len());
+    let mut out =
+        format!("**{} exercises in {} chapters.**\n", c.exercises.len(), c.chapters.len());
     let mut part = "";
     for (i, ch) in c.chapters.iter().enumerate() {
         if ch.part != part {
             part = &ch.part;
-            out.push_str(&format!("\n### {part}\n\n| | Chapter | Exercises | You'll meet |\n|--:|---|--:|---|\n"));
+            out.push_str(&format!(
+                "\n### {part}\n\n| | Chapter | Exercises | You'll meet |\n|--:|---|--:|---|\n"
+            ));
         }
         let mut topics: Vec<&str> = vec![];
         for e in c.in_chapter(ch) {
@@ -264,7 +321,11 @@ fn course_table(c: &Course) -> String {
             }
         }
         let (n, id, title) = (i + 1, &ch.id, &ch.title);
-        out.push_str(&format!("| {n} | [{title}](exercises/{id}) | {} | {} |\n", ch.range.len(), topics.join(", ")));
+        out.push_str(&format!(
+            "| {n} | [{title}](exercises/{id}) | {} | {} |\n",
+            ch.range.len(),
+            topics.join(", ")
+        ));
     }
     out
 }

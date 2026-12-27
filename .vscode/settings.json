@@ -1,0 +1,10 @@
+{
+  // The course program and the exercises are separate Cargo workspaces.
+  "rust-analyzer.linkedProjects": ["./Cargo.toml", "./exercises/Cargo.toml"],
+  // Check only the package you are editing: other exercises are broken on purpose.
+  "rust-analyzer.check.workspace": false,
+  // No spoilers in the file list and in search results.
+  "files.exclude": { "solutions": true, "curriculum": true },
+  "search.exclude": { "solutions": true, "curriculum": true, "**/target": true },
+  "files.watcherExclude": { "**/target/**": true, "**/.rustling/**": true }
+}

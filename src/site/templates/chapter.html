@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="band d{{ chapter.depth }} short">
+{% include "nav.html" %}
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ root }}/#course">Course</a></li><li>{{ chapter.part }}</li></ol></nav>
+<h1><span class="num" aria-hidden="true">{{ chapter.number }}</span>{{ chapter.title }}</h1>
+<p class="lead">{{ chapter.summary_html|safe }}</p>
+</div>
+</header>
+<main id="main" class="wrap chapter">
+<nav class="toc" aria-label="Exercises in this chapter">
+<h2>{{ chapter.exercises|length }} exercise{{ 's' if chapter.exercises|length != 1 }}</h2>
+<ol>
+{% for e in chapter.exercises %}
+<li><a href="#{{ e.id }}"><span class="num">{{ e.number }}</span>{{ e.title }}</a></li>
+{% endfor %}
+</ol>
+</nav>
+<div class="exercises">
+{% for e in chapter.exercises %}
+<article id="{{ e.id }}" aria-labelledby="{{ e.id }}-title">
+<h2 id="{{ e.id }}-title">{{ e.title }}</h2>
+<ul class="meta">
+<li class="kind"><svg class="sym" aria-hidden="true"><use href="#k-{{ e.kind|replace(' ', '-') }}"/></svg>{{ e.kind }}</li>
+<li class="level"><span class="dots" aria-hidden="true">{% for i in range(5) %}<i{% if i < e.level %} class="on"{% endif %}></i>{% endfor %}</span>difficulty {{ e.level }} of 5</li>
+<li class="concepts">{{ e.concepts|join(", ") }}</li>
+</ul>
+<div class="prose">
+{{ e.idea|safe }}
+</div>
+{% if e.task %}
+<section class="task prose">
+<h3>Your task</h3>
+{{ e.task|safe }}
+</section>
+{% endif %}
+<pre class="cmd small" data-copy><code>cargo run -- check {{ e.id }}</code></pre>
+{% if e.docs %}
+<p class="docs">Read more: {% for d in e.docs %}<a href="{{ d.url }}">{{ d.label }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+{% endif %}
+</article>
+{% endfor %}
+<aside class="cta" aria-labelledby="cta-title">
+<h2 id="cta-title">Solve these in your own editor</h2>
+<p>You get a check on every save, errors in plain English, hints, and commented solutions.</p>
+<pre class="cmd" data-copy><code>git clone {{ repo }}
+cd rustling
+cargo run -- goto {{ chapter.exercises[0].id if chapter.exercises }}</code></pre>
+</aside>
+<nav class="pager" aria-label="Chapters">
+{% if previous %}<a rel="prev" href="../{{ previous.slug }}/"><span>Previous chapter</span>{{ previous.title }}</a>{% endif %}
+{% if next %}<a rel="next" href="../{{ next.slug }}/"><span>Next chapter</span>{{ next.title }}</a>{% endif %}
+</nav>
+</div>
+</main>
+{% endblock %}

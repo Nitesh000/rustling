@@ -16,9 +16,8 @@ pub enum Mode {
     Mutate,
 }
 
-pub const KINDS: [&str; 8] = [
-    "fix", "complete", "predict", "debug", "write tests", "optimize", "refactor", "project",
-];
+pub const KINDS: [&str; 8] =
+    ["fix", "complete", "predict", "debug", "write tests", "optimize", "refactor", "project"];
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -96,9 +95,8 @@ impl Course {
     /// Finds the course in the current directory or above it.
     pub fn find() -> Result<Course> {
         let cwd = std::env::current_dir()?;
-        let here = cwd
-            .ancestors()
-            .find(|d| d.join("curriculum").is_dir() && d.join("exercises").is_dir());
+        let here =
+            cwd.ancestors().find(|d| d.join("curriculum").is_dir() && d.join("exercises").is_dir());
         let built_in = Path::new(env!("CARGO_MANIFEST_DIR"));
         match here {
             Some(root) => Course::load(root),
@@ -131,6 +129,9 @@ impl Course {
             ch.range = start..course.exercises.len();
             course.chapters.push(ch);
         }
+        if course.exercises.is_empty() {
+            bail!("{} has no exercises", dir.display());
+        }
         Ok(course)
     }
 
@@ -146,7 +147,9 @@ impl Course {
     pub fn get(&self, name: &str) -> Result<&Exercise> {
         let clean = name.replace('\\', "/");
         let found = self.exercises.iter().find(|e| {
-            e.id == clean || e.number.to_string() == clean || clean.contains(&format!("{}/", e.path))
+            e.id == clean
+                || e.number.to_string() == clean
+                || clean.contains(&format!("{}/", e.path))
                 || clean.trim_end_matches('/').ends_with(&e.path)
         });
         if let Some(e) = found {
@@ -155,12 +158,17 @@ impl Course {
         let near: Vec<&str> = self
             .exercises
             .iter()
-            .filter(|e| e.id.contains(&clean) || e.title.to_lowercase().contains(&clean.to_lowercase()))
+            .filter(|e| {
+                e.id.contains(&clean) || e.title.to_lowercase().contains(&clean.to_lowercase())
+            })
             .take(5)
             .map(|e| e.id.as_str())
             .collect();
         if near.is_empty() {
-            bail!("there is no exercise called \"{name}\". `rustling list` shows them all")
+            bail!(
+                "there is no exercise called \"{name}\". `{}` shows them all",
+                crate::ui::cmd("list")
+            )
         }
         bail!("there is no exercise called \"{name}\". Did you mean {}?", near.join(", "))
     }
@@ -178,12 +186,126 @@ impl Course {
         self.root.join("curriculum/originals").join(&e.path)
     }
 
-    pub fn mutants_dir(&self, e: &Exercise) -> PathBuf {
-        self.root.join("curriculum/mutants").join(&e.id)
-    }
-
     /// Path of the first file to edit, relative to the root, with forward slashes.
     pub fn main_file(&self, e: &Exercise) -> String {
         format!("exercises/{}/{}", e.path, e.edit[0])
+    }
+
+    /// Whether the learner changed something. `None` if there is no original to compare with.
+    pub fn touched(&self, e: &Exercise) -> Option<bool> {
+        let mut changed = false;
+        for f in &e.edit {
+            let original = std::fs::read_to_string(self.originals_dir(e).join(f)).ok()?;
+            let mine = std::fs::read_to_string(self.dir(e).join(f)).unwrap_or_default();
+            // Git on Windows may have changed the line endings.
+            changed |= !original.lines().eq(mine.lines());
+        }
+        Some(changed)
+    }
+
+    /// Puts the original files back. Returns where the learner's version is
+    /// kept, if it was different.
+    pub fn reset(&self, e: &Exercise) -> Result<Option<PathBuf>> {
+        let originals = self.originals_dir(e);
+        let mut files = vec![];
+        for f in &e.edit {
+            let from = originals.join(f);
+            files.push((
+                f,
+                std::fs::read(&from).with_context(|| format!("can't read {}", from.display()))?,
+            ));
+        }
+        let mut backup = None;
+        if self.touched(e) != Some(false) {
+            let base = self.root.join(".rustling/backup").join(&e.id);
+            let dir = (1..)
+                .map(|n| base.join(n.to_string()))
+                .find(|d| !d.exists())
+                .expect("numbers never end");
+            for f in e.edit.iter().filter(|f| self.dir(e).join(f).is_file()) {
+                let to = dir.join(f);
+                std::fs::create_dir_all(to.parent().expect("files have a folder"))?;
+                std::fs::copy(self.dir(e).join(f), &to)
+                    .context("can't make a backup, so nothing was changed")?;
+            }
+            backup = Some(dir.strip_prefix(&self.root).unwrap_or(&dir).to_path_buf());
+        }
+        for (f, data) in files {
+            let to = self.dir(e).join(f);
+            std::fs::create_dir_all(to.parent().expect("files have a folder"))?;
+            std::fs::write(&to, data).with_context(|| format!("can't write {}", to.display()))?;
+        }
+        Ok(backup)
+    }
+}
+
+#[cfg(test)]
+pub mod tests {
+    use super::*;
+
+    /// A small course that needs no files: two chapters with three exercises.
+    pub fn demo() -> Course {
+        let chapter = |id: &str, title: &str, part: &str, ids: &[(&str, u8)]| {
+            let mut text = format!(
+                "id = {id:?}\ntitle = {title:?}\npart = {part:?}\nsummary = \"About `{title}`.\"\n"
+            );
+            for (id, level) in ids {
+                text.push_str(&format!(
+                    "[[exercise]]\nid = {id:?}\ndir = {id:?}\ntitle = \"Title of {id}\"\nkind = \"fix\"\nmode = \"test\"\n\
+                     level = {level}\nedit = [\"{id}.rs\"]\nconcepts = [\"moves\"]\nhints = [\"First hint\", \"Second hint\"]\n"
+                ));
+            }
+            text
+        };
+        let dir = std::env::temp_dir().join(format!(
+            "rustling-demo-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        std::fs::create_dir_all(dir.join("curriculum")).unwrap();
+        let one = chapter("01_basics", "Basics", "Foundations", &[("hello", 1), ("moves", 2)]);
+        let two = chapter("02_async", "Async with Tokio", "Advanced Rust", &[("tasks", 4)]);
+        std::fs::write(dir.join("curriculum/01_basics.toml"), one).unwrap();
+        std::fs::write(dir.join("curriculum/02_async.toml"), two).unwrap();
+        let c = Course::load(&dir).unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+        c
+    }
+
+    #[test]
+    fn finds_exercises_by_id_number_and_path() {
+        let c = demo();
+        for name in [
+            "moves",
+            "2",
+            "exercises/01_basics/moves",
+            "./exercises/01_basics/moves/moves.rs",
+            r"01_basics\moves",
+        ] {
+            assert_eq!(c.get(name).unwrap().id, "moves", "{name}");
+        }
+        assert!(c.get("move").unwrap_err().to_string().contains("moves"));
+        assert_eq!(c.chapter_of(&c.exercises[2]).id, "02_async");
+    }
+
+    #[test]
+    fn reset_keeps_a_backup() {
+        let mut c = demo();
+        c.root = std::env::temp_dir().join(format!("rustling-reset-{}", std::process::id()));
+        let e = c.exercises[0].clone();
+        let (mine, original) = (c.dir(&e).join("hello.rs"), c.originals_dir(&e).join("hello.rs"));
+        assert!(c.reset(&e).is_err(), "without an original nothing may change");
+        for f in [&mine, &original] {
+            std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+        }
+        std::fs::write(&original, "old\n").unwrap();
+        std::fs::write(&mine, "old\r\n").unwrap();
+        assert_eq!(c.touched(&e), Some(false));
+        assert_eq!(c.reset(&e).unwrap(), None);
+        std::fs::write(&mine, "new").unwrap();
+        let backup = c.reset(&e).unwrap().unwrap();
+        assert_eq!(std::fs::read_to_string(c.root.join(backup).join("hello.rs")).unwrap(), "new");
+        assert_eq!(std::fs::read_to_string(&mine).unwrap(), "old\n");
+        std::fs::remove_dir_all(&c.root).unwrap();
     }
 }

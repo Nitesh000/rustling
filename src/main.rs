@@ -1,19 +1,20 @@
+//! Rustling: learn Rust by repairing small programs, in your own editor.
+
 mod check;
+mod cli;
 mod course;
 mod dev;
+mod diff;
+mod doctor;
+mod editor;
+mod explain;
+mod logo;
+mod shots;
+mod site;
+mod state;
+mod tui;
+mod ui;
 
-use anyhow::Result;
-
-fn main() -> Result<()> {
-    let c = course::Course::find()?;
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
-        ["dev", "verify", ..] => {
-            let only = args.iter().any(|a| a == "--solutions");
-            let f: Vec<_> = args[2..].iter().filter(|a| !a.starts_with("--")).cloned().collect();
-            dev::verify(&c, &f, only)
-        }
-        ["dev", "snapshot"] => dev::snapshot(&c, false),
-        _ => anyhow::bail!("only `dev verify` works so far"),
-    }
+fn main() -> std::process::ExitCode {
+    cli::main()
 }

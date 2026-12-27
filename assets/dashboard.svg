@@ -1,0 +1,296 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1023.19995 666" width="1023.19995" height="666" font-family="'JetBrains Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14" style="font-variant-ligatures:none">
+<rect x=".5" y=".5" width="1022.19995" height="665" rx="10" fill="#191412" stroke="#4a3f38"/>
+<circle cx="21" cy="19" r="5.5" fill="#f4622a"/>
+<circle cx="40" cy="19" r="5.5" fill="#f2b84b"/>
+<circle cx="59" cy="19" r="5.5" fill="#8bd47e"/>
+<text x="511.59998" y="23" fill="#978f87" font-size="12" text-anchor="middle">cargo run</text>
+<text x="32.8" y="51.5" textLength="33.6" fill="#f4622a" font-weight="bold" xml:space="preserve">(\/)</text>
+<text x="175.6" y="51.5" textLength="33.6" fill="#f4622a" font-weight="bold" xml:space="preserve">(\/)</text>
+<text x="368.8" y="51.5" textLength="8.4" fill="#ff974c" font-weight="bold" xml:space="preserve">_</text>
+<text x="402.4" y="51.5" textLength="8.4" fill="#ffa154" font-weight="bold" xml:space="preserve">_</text>
+<text x="419.2" y="51.5" textLength="8.4" fill="#ffa657" font-weight="bold" xml:space="preserve">_</text>
+<text x="49.6" y="69.5" textLength="16.8" fill="#f4622a" font-weight="bold" xml:space="preserve">\\</text>
+<text x="83.2" y="69.5" textLength="75.6" fill="#f4622a" font-weight="bold" xml:space="preserve">_/^^^^^\_</text>
+<text x="175.6" y="69.5" textLength="16.8" fill="#f4622a" font-weight="bold" xml:space="preserve">//</text>
+<text x="234.4" y="69.5" textLength="8.4" fill="#ff6f2e" font-weight="bold" xml:space="preserve">_</text>
+<text x="251.2" y="69.5" textLength="8.4" fill="#ff7432" font-weight="bold" xml:space="preserve">_</text>
+<text x="259.6" y="69.5" textLength="8.4" fill="#ff7634" font-weight="bold" xml:space="preserve">_</text>
+<text x="276.4" y="69.5" textLength="8.4" fill="#ff7b38" font-weight="bold" xml:space="preserve">_</text>
+<text x="310.0" y="69.5" textLength="8.4" fill="#ff853f" font-weight="bold" xml:space="preserve">_</text>
+<text x="326.8" y="69.5" textLength="8.4" fill="#ff8b43" font-weight="bold" xml:space="preserve">_</text>
+<text x="335.2" y="69.5" textLength="8.4" fill="#ff8d45" font-weight="bold" xml:space="preserve">_</text>
+<text x="343.6" y="69.5" textLength="8.4" fill="#ff9046" font-weight="bold" xml:space="preserve">_</text>
+<text x="352.0" y="69.5" textLength="8.4" fill="#ff9248" font-weight="bold" xml:space="preserve">|</text>
+<text x="368.8" y="69.5" textLength="8.4" fill="#ff974c" font-weight="bold" xml:space="preserve">|</text>
+<text x="377.2" y="69.5" textLength="8.4" fill="#ff9a4e" font-weight="bold" xml:space="preserve">_</text>
+<text x="385.6" y="69.5" textLength="8.4" fill="#ff9c50" font-weight="bold" xml:space="preserve">|</text>
+<text x="402.4" y="69.5" textLength="8.4" fill="#ffa154" font-weight="bold" xml:space="preserve">(</text>
+<text x="410.8" y="69.5" textLength="8.4" fill="#ffa455" font-weight="bold" xml:space="preserve">_</text>
+<text x="419.2" y="69.5" textLength="8.4" fill="#ffa657" font-weight="bold" xml:space="preserve">)</text>
+<text x="427.6" y="69.5" textLength="8.4" fill="#ffa959" font-weight="bold" xml:space="preserve">_</text>
+<text x="444.4" y="69.5" textLength="8.4" fill="#ffae5d" font-weight="bold" xml:space="preserve">_</text>
+<text x="452.8" y="69.5" textLength="8.4" fill="#ffb15f" font-weight="bold" xml:space="preserve">_</text>
+<text x="486.4" y="69.5" textLength="8.4" fill="#ffbb66" font-weight="bold" xml:space="preserve">_</text>
+<text x="494.8" y="69.5" textLength="8.4" fill="#ffbd68" font-weight="bold" xml:space="preserve">_</text>
+<text x="511.6" y="69.5" textLength="8.4" fill="#ffc26c" font-weight="bold" xml:space="preserve">_</text>
+<text x="587.2" y="69.5" textLength="193.2" fill="#ff9a57" font-weight="bold" xml:space="preserve">Borrow Checker's Friend</text>
+<text x="58.0" y="87.5" textLength="25.2" fill="#f4622a" font-weight="bold" xml:space="preserve">\\/</text>
+<text x="100.0" y="87.5" textLength="8.4" fill="#f4622a" font-weight="bold" xml:space="preserve">O</text>
+<text x="133.6" y="87.5" textLength="8.4" fill="#f4622a" font-weight="bold" xml:space="preserve">O</text>
+<text x="158.8" y="87.5" textLength="25.2" fill="#f4622a" font-weight="bold" xml:space="preserve">\//</text>
+<text x="226.0" y="87.5" textLength="8.4" fill="#ff6c2c" font-weight="bold" xml:space="preserve">|</text>
+<text x="242.8" y="87.5" textLength="8.4" fill="#ff7130" font-weight="bold" xml:space="preserve">'</text>
+<text x="251.2" y="87.5" textLength="8.4" fill="#ff7432" font-weight="bold" xml:space="preserve">_</text>
+<text x="259.6" y="87.5" textLength="8.4" fill="#ff7634" font-weight="bold" xml:space="preserve">_</text>
+<text x="268.0" y="87.5" textLength="8.4" fill="#ff7936" font-weight="bold" xml:space="preserve">|</text>
+<text x="284.8" y="87.5" textLength="8.4" fill="#ff7e39" font-weight="bold" xml:space="preserve">|</text>
+<text x="301.6" y="87.5" textLength="8.4" fill="#ff833d" font-weight="bold" xml:space="preserve">|</text>
+<text x="318.4" y="87.5" textLength="8.4" fill="#ff8841" font-weight="bold" xml:space="preserve">/</text>
+<text x="335.2" y="87.5" textLength="8.4" fill="#ff8d45" font-weight="bold" xml:space="preserve">_</text>
+<text x="343.6" y="87.5" textLength="8.4" fill="#ff9046" font-weight="bold" xml:space="preserve">_</text>
+<text x="352.0" y="87.5" textLength="8.4" fill="#ff9248" font-weight="bold" xml:space="preserve">|</text>
+<text x="368.8" y="87.5" textLength="8.4" fill="#ff974c" font-weight="bold" xml:space="preserve">_</text>
+<text x="377.2" y="87.5" textLength="8.4" fill="#ff9a4e" font-weight="bold" xml:space="preserve">_</text>
+<text x="385.6" y="87.5" textLength="8.4" fill="#ff9c50" font-weight="bold" xml:space="preserve">|</text>
+<text x="402.4" y="87.5" textLength="8.4" fill="#ffa154" font-weight="bold" xml:space="preserve">|</text>
+<text x="419.2" y="87.5" textLength="8.4" fill="#ffa657" font-weight="bold" xml:space="preserve">|</text>
+<text x="436.0" y="87.5" textLength="8.4" fill="#ffac5b" font-weight="bold" xml:space="preserve">'</text>
+<text x="444.4" y="87.5" textLength="8.4" fill="#ffae5d" font-weight="bold" xml:space="preserve">_</text>
+<text x="461.2" y="87.5" textLength="8.4" fill="#ffb361" font-weight="bold" xml:space="preserve">\</text>
+<text x="478.0" y="87.5" textLength="8.4" fill="#ffb864" font-weight="bold" xml:space="preserve">/</text>
+<text x="494.8" y="87.5" textLength="8.4" fill="#ffbd68" font-weight="bold" xml:space="preserve">_</text>
+<text x="503.2" y="87.5" textLength="8.4" fill="#ffc06a" font-weight="bold" xml:space="preserve">`</text>
+<text x="520.0" y="87.5" textLength="8.4" fill="#ffc56e" font-weight="bold" xml:space="preserve">|</text>
+<path d="M587.2 83H604.0" stroke="#ff9a57" stroke-width="4" stroke-opacity="1" fill="none"/>
+<path d="M604.0 83H772.0" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="780.4" y="87.5" textLength="50.4" fill="#ece4dc" xml:space="preserve">24/242</text>
+<text x="66.4" y="105.5" textLength="8.4" fill="#f4622a" font-weight="bold" xml:space="preserve">(</text>
+<text x="116.8" y="105.5" textLength="8.4" fill="#f4622a" font-weight="bold" xml:space="preserve">w</text>
+<text x="167.2" y="105.5" textLength="8.4" fill="#f4622a" font-weight="bold" xml:space="preserve">)</text>
+<text x="226.0" y="105.5" textLength="8.4" fill="#ff6c2c" font-weight="bold" xml:space="preserve">|</text>
+<text x="242.8" y="105.5" textLength="8.4" fill="#ff7130" font-weight="bold" xml:space="preserve">|</text>
+<text x="268.0" y="105.5" textLength="8.4" fill="#ff7936" font-weight="bold" xml:space="preserve">|</text>
+<text x="284.8" y="105.5" textLength="8.4" fill="#ff7e39" font-weight="bold" xml:space="preserve">|</text>
+<text x="293.2" y="105.5" textLength="8.4" fill="#ff803b" font-weight="bold" xml:space="preserve">_</text>
+<text x="301.6" y="105.5" textLength="8.4" fill="#ff833d" font-weight="bold" xml:space="preserve">|</text>
+<text x="318.4" y="105.5" textLength="8.4" fill="#ff8841" font-weight="bold" xml:space="preserve">\</text>
+<text x="326.8" y="105.5" textLength="8.4" fill="#ff8b43" font-weight="bold" xml:space="preserve">_</text>
+<text x="335.2" y="105.5" textLength="8.4" fill="#ff8d45" font-weight="bold" xml:space="preserve">_</text>
+<text x="352.0" y="105.5" textLength="8.4" fill="#ff9248" font-weight="bold" xml:space="preserve">\</text>
+<text x="368.8" y="105.5" textLength="8.4" fill="#ff974c" font-weight="bold" xml:space="preserve">|</text>
+<text x="377.2" y="105.5" textLength="8.4" fill="#ff9a4e" font-weight="bold" xml:space="preserve">_</text>
+<text x="385.6" y="105.5" textLength="8.4" fill="#ff9c50" font-weight="bold" xml:space="preserve">|</text>
+<text x="402.4" y="105.5" textLength="8.4" fill="#ffa154" font-weight="bold" xml:space="preserve">|</text>
+<text x="419.2" y="105.5" textLength="8.4" fill="#ffa657" font-weight="bold" xml:space="preserve">|</text>
+<text x="436.0" y="105.5" textLength="8.4" fill="#ffac5b" font-weight="bold" xml:space="preserve">|</text>
+<text x="452.8" y="105.5" textLength="8.4" fill="#ffb15f" font-weight="bold" xml:space="preserve">|</text>
+<text x="469.6" y="105.5" textLength="8.4" fill="#ffb662" font-weight="bold" xml:space="preserve">|</text>
+<text x="486.4" y="105.5" textLength="8.4" fill="#ffbb66" font-weight="bold" xml:space="preserve">(</text>
+<text x="494.8" y="105.5" textLength="8.4" fill="#ffbd68" font-weight="bold" xml:space="preserve">_</text>
+<text x="503.2" y="105.5" textLength="8.4" fill="#ffc06a" font-weight="bold" xml:space="preserve">|</text>
+<text x="520.0" y="105.5" textLength="8.4" fill="#ffc56e" font-weight="bold" xml:space="preserve">|</text>
+<text x="587.2" y="105.5" textLength="50.4" fill="#f2cc60" font-weight="bold" xml:space="preserve">340 XP</text>
+<text x="662.8" y="105.5" textLength="100.8" fill="#8bd47e" xml:space="preserve">7-day streak</text>
+<text x="74.8" y="123.5" textLength="92.4" fill="#f4622a" font-weight="bold" xml:space="preserve">'-._____.-'</text>
+<text x="226.0" y="123.5" textLength="8.4" fill="#ff6c2c" font-weight="bold" xml:space="preserve">|</text>
+<text x="234.4" y="123.5" textLength="8.4" fill="#ff6f2e" font-weight="bold" xml:space="preserve">_</text>
+<text x="242.8" y="123.5" textLength="8.4" fill="#ff7130" font-weight="bold" xml:space="preserve">|</text>
+<text x="276.4" y="123.5" textLength="8.4" fill="#ff7b38" font-weight="bold" xml:space="preserve">\</text>
+<text x="284.8" y="123.5" textLength="8.4" fill="#ff7e39" font-weight="bold" xml:space="preserve">_</text>
+<text x="293.2" y="123.5" textLength="8.4" fill="#ff803b" font-weight="bold" xml:space="preserve">_</text>
+<text x="301.6" y="123.5" textLength="8.4" fill="#ff833d" font-weight="bold" xml:space="preserve">,</text>
+<text x="310.0" y="123.5" textLength="8.4" fill="#ff853f" font-weight="bold" xml:space="preserve">_</text>
+<text x="318.4" y="123.5" textLength="8.4" fill="#ff8841" font-weight="bold" xml:space="preserve">|</text>
+<text x="326.8" y="123.5" textLength="8.4" fill="#ff8b43" font-weight="bold" xml:space="preserve">_</text>
+<text x="335.2" y="123.5" textLength="8.4" fill="#ff8d45" font-weight="bold" xml:space="preserve">_</text>
+<text x="343.6" y="123.5" textLength="8.4" fill="#ff9046" font-weight="bold" xml:space="preserve">_</text>
+<text x="352.0" y="123.5" textLength="8.4" fill="#ff9248" font-weight="bold" xml:space="preserve">/</text>
+<text x="360.4" y="123.5" textLength="8.4" fill="#ff954a" font-weight="bold" xml:space="preserve">\</text>
+<text x="368.8" y="123.5" textLength="8.4" fill="#ff974c" font-weight="bold" xml:space="preserve">_</text>
+<text x="377.2" y="123.5" textLength="8.4" fill="#ff9a4e" font-weight="bold" xml:space="preserve">_</text>
+<text x="385.6" y="123.5" textLength="8.4" fill="#ff9c50" font-weight="bold" xml:space="preserve">|</text>
+<text x="394.0" y="123.5" textLength="8.4" fill="#ff9f52" font-weight="bold" xml:space="preserve">_</text>
+<text x="402.4" y="123.5" textLength="8.4" fill="#ffa154" font-weight="bold" xml:space="preserve">|</text>
+<text x="410.8" y="123.5" textLength="8.4" fill="#ffa455" font-weight="bold" xml:space="preserve">_</text>
+<text x="419.2" y="123.5" textLength="8.4" fill="#ffa657" font-weight="bold" xml:space="preserve">|</text>
+<text x="427.6" y="123.5" textLength="8.4" fill="#ffa959" font-weight="bold" xml:space="preserve">_</text>
+<text x="436.0" y="123.5" textLength="8.4" fill="#ffac5b" font-weight="bold" xml:space="preserve">|</text>
+<text x="452.8" y="123.5" textLength="8.4" fill="#ffb15f" font-weight="bold" xml:space="preserve">|</text>
+<text x="461.2" y="123.5" textLength="8.4" fill="#ffb361" font-weight="bold" xml:space="preserve">_</text>
+<text x="469.6" y="123.5" textLength="8.4" fill="#ffb662" font-weight="bold" xml:space="preserve">|</text>
+<text x="478.0" y="123.5" textLength="8.4" fill="#ffb864" font-weight="bold" xml:space="preserve">\</text>
+<text x="486.4" y="123.5" textLength="8.4" fill="#ffbb66" font-weight="bold" xml:space="preserve">_</text>
+<text x="494.8" y="123.5" textLength="8.4" fill="#ffbd68" font-weight="bold" xml:space="preserve">_</text>
+<text x="503.2" y="123.5" textLength="8.4" fill="#ffc06a" font-weight="bold" xml:space="preserve">,</text>
+<text x="520.0" y="123.5" textLength="8.4" fill="#ffc56e" font-weight="bold" xml:space="preserve">|</text>
+<text x="587.2" y="123.5" textLength="260.4" fill="#978f87" xml:space="preserve">13 more to Ownership Apprentice</text>
+<text x="66.4" y="141.5" textLength="42.0" fill="#f4622a" font-weight="bold" xml:space="preserve">_/ _/</text>
+<text x="133.6" y="141.5" textLength="42.0" fill="#f4622a" font-weight="bold" xml:space="preserve">\_ \_</text>
+<text x="478.0" y="141.5" textLength="8.4" fill="#ffb864" font-weight="bold" xml:space="preserve">|</text>
+<text x="486.4" y="141.5" textLength="8.4" fill="#ffbb66" font-weight="bold" xml:space="preserve">_</text>
+<text x="494.8" y="141.5" textLength="8.4" fill="#ffbd68" font-weight="bold" xml:space="preserve">_</text>
+<text x="503.2" y="141.5" textLength="8.4" fill="#ffc06a" font-weight="bold" xml:space="preserve">_</text>
+<text x="511.6" y="141.5" textLength="8.4" fill="#ffc26c" font-weight="bold" xml:space="preserve">/</text>
+<text x="587.2" y="141.5" textLength="142.8" fill="#f2cc60" xml:space="preserve">↻ 4 to review (v)</text>
+<text x="24.4" y="177.5" textLength="92.4" fill="#978f87" xml:space="preserve">FOUNDATIONS</text>
+<path d="M440.2 182V177Q440.2 173 444.4 173" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<path d="M444.4 173H998.8" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<path d="M1003.0 182V177Q1003.0 173 998.8 173" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="32.8" y="195.5" textLength="67.2" fill="#8bd47e" xml:space="preserve">1 Basics</text>
+<path d="M310.0 191H377.2" stroke="#8bd47e" stroke-width="4" stroke-opacity="1" fill="none"/>
+<text x="385.6" y="195.5" textLength="25.2" fill="#978f87" xml:space="preserve">7/7</text>
+<path d="M440.2 182v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="452.8" y="195.5" textLength="327.6" fill="#ff9a57" font-weight="bold" xml:space="preserve">References must not outlive their value</text>
+<path d="M1003.0 182v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="32.8" y="213.5" textLength="117.6" fill="#8bd47e" xml:space="preserve">2 Control flow</text>
+<path d="M310.0 209H377.2" stroke="#8bd47e" stroke-width="4" stroke-opacity="1" fill="none"/>
+<text x="385.6" y="213.5" textLength="25.2" fill="#978f87" xml:space="preserve">6/6</text>
+<path d="M440.2 200v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="452.8" y="213.5" textLength="25.2" fill="#ece4dc" font-weight="bold" xml:space="preserve">fix</text>
+<text x="503.2" y="213.5" textLength="16.8" fill="#f2cc60" xml:space="preserve">★★</text>
+<text x="520.0" y="213.5" textLength="25.2" fill="#978f87" xml:space="preserve">☆☆☆</text>
+<text x="570.4" y="213.5" textLength="42.0" fill="#f2cc60" xml:space="preserve">20 XP</text>
+<path d="M1003.0 200v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="32.8" y="231.5" textLength="92.4" fill="#8bd47e" xml:space="preserve">3 Functions</text>
+<path d="M310.0 227H377.2" stroke="#8bd47e" stroke-width="4" stroke-opacity="1" fill="none"/>
+<text x="385.6" y="231.5" textLength="25.2" fill="#978f87" xml:space="preserve">5/5</text>
+<path d="M440.2 218v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<path d="M1003.0 218v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="32.8" y="249.5" textLength="193.2" fill="#ff9a57" font-weight="bold" xml:space="preserve">4 Ownership &amp; borrowing</text>
+<path d="M310.0 245H360.4" stroke="#ff9a57" stroke-width="4" stroke-opacity="1" fill="none"/>
+<path d="M360.4 245H377.2" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="385.6" y="249.5" textLength="25.2" fill="#978f87" xml:space="preserve">6/8</text>
+<path d="M440.2 236v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="452.8" y="249.5" textLength="126.0" fill="#ece4dc" font-weight="bold" xml:space="preserve">You'll practise</text>
+<path d="M1003.0 236v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="49.6" y="267.5" textLength="8.4" fill="#8bd47e" xml:space="preserve">✓</text>
+<text x="66.4" y="267.5" textLength="210.0" fill="#ece4dc" xml:space="preserve">Every value has one owner</text>
+<path d="M440.2 254v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="469.6" y="267.5" textLength="8.4" fill="#ff9a57" xml:space="preserve">•</text>
+<text x="486.4" y="267.5" textLength="42.0" fill="#ece4dc" xml:space="preserve">scope</text>
+<path d="M1003.0 254v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="49.6" y="285.5" textLength="8.4" fill="#8bd47e" xml:space="preserve">✓</text>
+<text x="66.4" y="285.5" textLength="252.0" fill="#ece4dc" xml:space="preserve">A real copy, and what it costs</text>
+<path d="M440.2 272v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="469.6" y="285.5" textLength="8.4" fill="#ff9a57" xml:space="preserve">•</text>
+<text x="486.4" y="285.5" textLength="159.6" fill="#ece4dc" xml:space="preserve">dangling references</text>
+<path d="M1003.0 272v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="49.6" y="303.5" textLength="8.4" fill="#8bd47e" xml:space="preserve">✓</text>
+<text x="66.4" y="303.5" textLength="243.6" fill="#ece4dc" xml:space="preserve">Look at it, but don't take it</text>
+<path d="M440.2 290v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="469.6" y="303.5" textLength="8.4" fill="#ff9a57" xml:space="preserve">•</text>
+<text x="486.4" y="303.5" textLength="184.8" fill="#ece4dc" xml:space="preserve">returning owned values</text>
+<path d="M1003.0 290v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="49.6" y="321.5" textLength="8.4" fill="#8bd47e" xml:space="preserve">✓</text>
+<text x="66.4" y="321.5" textLength="218.4" fill="#ece4dc" xml:space="preserve">Many readers or one writer</text>
+<path d="M440.2 308v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<path d="M1003.0 308v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="49.6" y="339.5" textLength="8.4" fill="#8bd47e" xml:space="preserve">✓</text>
+<text x="66.4" y="339.5" textLength="109.2" fill="#ece4dc" xml:space="preserve">Borrow a part</text>
+<path d="M440.2 326v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="452.8" y="339.5" textLength="33.6" fill="#ece4dc" font-weight="bold" xml:space="preserve">File</text>
+<path d="M1003.0 326v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="49.6" y="357.5" textLength="8.4" fill="#8bd47e" xml:space="preserve">✓</text>
+<text x="66.4" y="357.5" textLength="151.2" fill="#ece4dc" xml:space="preserve">Two types for text</text>
+<path d="M440.2 344v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="469.6" y="357.5" textLength="386.4" fill="#ff9a57" xml:space="preserve">exercises/04_ownership/07_dangling/dangling.rs</text>
+<path d="M1003.0 344v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="49.6" y="375.5" textLength="8.4" fill="#ff9a57" font-weight="bold" xml:space="preserve">▶</text>
+<rect x="58.0" y="362" width="344.4" height="18" fill="#ff9a57"/>
+<text x="66.4" y="375.5" textLength="327.6" fill="#191412" font-weight="bold" xml:space="preserve">References must not outlive their value</text>
+<path d="M440.2 362v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<path d="M1003.0 362v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="49.6" y="393.5" textLength="8.4" fill="#978f87" xml:space="preserve">·</text>
+<text x="66.4" y="393.5" textLength="193.2" fill="#ece4dc" xml:space="preserve">Think like the compiler</text>
+<path d="M440.2 380v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="452.8" y="393.5" textLength="176.4" fill="#f2cc60" xml:space="preserve">◐ Started, 2 attempts</text>
+<path d="M1003.0 380v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="32.8" y="411.5" textLength="142.8" fill="#ece4dc" xml:space="preserve">5 Structs &amp; enums</text>
+<path d="M310.0 407H377.2" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="385.6" y="411.5" textLength="25.2" fill="#978f87" xml:space="preserve">0/8</text>
+<path d="M440.2 398v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<path d="M1003.0 398v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="32.8" y="429.5" textLength="168.0" fill="#ece4dc" xml:space="preserve">6 Collections &amp; text</text>
+<path d="M310.0 425H377.2" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="385.6" y="429.5" textLength="25.2" fill="#978f87" xml:space="preserve">0/8</text>
+<path d="M440.2 416v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="452.8" y="429.5" textLength="243.6" fill="#ece4dc" font-weight="bold" xml:space="preserve">About "Ownership &amp; borrowing"</text>
+<path d="M1003.0 416v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="24.4" y="447.5" textLength="75.6" fill="#978f87" xml:space="preserve">CORE RUST</text>
+<path d="M440.2 434v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="452.8" y="447.5" textLength="537.6" fill="#ece4dc" xml:space="preserve">The idea that makes Rust special: every value has one owner, and</text>
+<path d="M1003.0 434v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="32.8" y="465.5" textLength="67.2" fill="#ece4dc" xml:space="preserve">7 Errors</text>
+<path d="M310.0 461H377.2" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="385.6" y="465.5" textLength="25.2" fill="#978f87" xml:space="preserve">0/7</text>
+<path d="M440.2 452v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="452.8" y="465.5" textLength="504.0" fill="#ece4dc" xml:space="preserve">others may borrow it. Once this makes sense, the rest of the</text>
+<path d="M1003.0 452v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="32.8" y="483.5" textLength="67.2" fill="#ece4dc" xml:space="preserve">8 Traits</text>
+<path d="M310.0 479H377.2" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="385.6" y="483.5" textLength="25.2" fill="#978f87" xml:space="preserve">0/8</text>
+<path d="M440.2 470v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="452.8" y="483.5" textLength="218.4" fill="#ece4dc" xml:space="preserve">language falls into place.</text>
+<path d="M1003.0 470v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="32.8" y="501.5" textLength="84.0" fill="#ece4dc" xml:space="preserve">9 Generics</text>
+<path d="M310.0 497H377.2" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="385.6" y="501.5" textLength="25.2" fill="#978f87" xml:space="preserve">0/6</text>
+<path d="M440.2 488v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<path d="M1003.0 488v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="24.4" y="519.5" textLength="100.8" fill="#ece4dc" xml:space="preserve">10 Lifetimes</text>
+<path d="M310.0 515H377.2" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="385.6" y="519.5" textLength="25.2" fill="#978f87" xml:space="preserve">0/6</text>
+<path d="M440.2 506v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="839.2" y="519.5" textLength="33.6" fill="#f4622a" font-weight="bold" xml:space="preserve">(\/)</text>
+<text x="948.4" y="519.5" textLength="33.6" fill="#f4622a" font-weight="bold" xml:space="preserve">(\/)</text>
+<path d="M1003.0 506v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="24.4" y="537.5" textLength="193.2" fill="#ece4dc" xml:space="preserve">11 Closures &amp; iterators</text>
+<path d="M310.0 533H377.2" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="385.6" y="537.5" textLength="25.2" fill="#978f87" xml:space="preserve">0/8</text>
+<path d="M440.2 524v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="856.0" y="537.5" textLength="109.2" fill="#f4622a" font-weight="bold" xml:space="preserve">\\ _/^^^\_ //</text>
+<path d="M1003.0 524v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="24.4" y="555.5" textLength="142.8" fill="#ece4dc" xml:space="preserve">12 Smart pointers</text>
+<path d="M310.0 551H377.2" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="385.6" y="555.5" textLength="25.2" fill="#978f87" xml:space="preserve">0/7</text>
+<path d="M440.2 542v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="864.4" y="555.5" textLength="33.6" fill="#f4622a" font-weight="bold" xml:space="preserve">\( o</text>
+<text x="923.2" y="555.5" textLength="33.6" fill="#f4622a" font-weight="bold" xml:space="preserve">o )/</text>
+<path d="M1003.0 542v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="24.4" y="573.5" textLength="151.2" fill="#ece4dc" xml:space="preserve">13 Modules &amp; Cargo</text>
+<path d="M310.0 569H377.2" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="385.6" y="573.5" textLength="25.2" fill="#978f87" xml:space="preserve">0/6</text>
+<path d="M440.2 560v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="872.8" y="573.5" textLength="8.4" fill="#f4622a" font-weight="bold" xml:space="preserve">(</text>
+<text x="906.4" y="573.5" textLength="8.4" fill="#f4622a" font-weight="bold" xml:space="preserve">w</text>
+<text x="940.0" y="573.5" textLength="8.4" fill="#f4622a" font-weight="bold" xml:space="preserve">)</text>
+<path d="M1003.0 560v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="24.4" y="591.5" textLength="84.0" fill="#ece4dc" xml:space="preserve">14 Testing</text>
+<path d="M310.0 587H377.2" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="385.6" y="591.5" textLength="25.2" fill="#978f87" xml:space="preserve">0/9</text>
+<path d="M440.2 578v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="872.8" y="591.5" textLength="75.6" fill="#f4622a" font-weight="bold" xml:space="preserve">_/'---'\_</text>
+<path d="M1003.0 578v18" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="24.4" y="609.5" textLength="159.6" fill="#ece4dc" xml:space="preserve">15 Standard library</text>
+<path d="M310.0 605H377.2" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="385.6" y="609.5" textLength="25.2" fill="#978f87" xml:space="preserve">0/8</text>
+<path d="M440.2 596V601Q440.2 605 444.4 605" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<path d="M444.4 605H998.8" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<path d="M1003.0 596V601Q1003.0 605 998.8 605" stroke="#978f87" stroke-width="1.2" stroke-opacity="0.6" fill="none"/>
+<text x="24.4" y="645.5" textLength="8.4" fill="#ff9a57" font-weight="bold" xml:space="preserve">c</text>
+<text x="41.2" y="645.5" textLength="67.2" fill="#978f87" xml:space="preserve">continue</text>
+<text x="125.2" y="645.5" textLength="42.0" fill="#ff9a57" font-weight="bold" xml:space="preserve">enter</text>
+<text x="175.6" y="645.5" textLength="33.6" fill="#978f87" xml:space="preserve">open</text>
+<text x="226.0" y="645.5" textLength="8.4" fill="#ff9a57" font-weight="bold" xml:space="preserve">n</text>
+<text x="242.8" y="645.5" textLength="109.2" fill="#978f87" xml:space="preserve">next unsolved</text>
+<text x="368.8" y="645.5" textLength="8.4" fill="#ff9a57" font-weight="bold" xml:space="preserve">/</text>
+<text x="385.6" y="645.5" textLength="50.4" fill="#978f87" xml:space="preserve">search</text>
+<text x="452.8" y="645.5" textLength="16.8" fill="#ff9a57" font-weight="bold" xml:space="preserve">←→</text>
+<text x="478.0" y="645.5" textLength="58.8" fill="#978f87" xml:space="preserve">chapter</text>
+<text x="553.6" y="645.5" textLength="8.4" fill="#ff9a57" font-weight="bold" xml:space="preserve">v</text>
+<text x="570.4" y="645.5" textLength="58.8" fill="#978f87" xml:space="preserve">reviews</text>
+<text x="646.0" y="645.5" textLength="8.4" fill="#ff9a57" font-weight="bold" xml:space="preserve">?</text>
+<text x="662.8" y="645.5" textLength="33.6" fill="#978f87" xml:space="preserve">help</text>
+<text x="713.2" y="645.5" textLength="8.4" fill="#ff9a57" font-weight="bold" xml:space="preserve">q</text>
+<text x="730.0" y="645.5" textLength="33.6" fill="#978f87" xml:space="preserve">quit</text>
+</svg>
