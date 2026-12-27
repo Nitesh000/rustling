@@ -1,0 +1,12 @@
+[package]
+name = "macro_repetition"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "macro_repetition.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

@@ -1,0 +1,15 @@
+[package]
+name = "crossbeam_channels"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "crossbeam_channels.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+crossbeam.workspace = true

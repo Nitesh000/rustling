@@ -1,0 +1,12 @@
+[package]
+name = "mutexes"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "mutexes.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

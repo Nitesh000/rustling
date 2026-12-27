@@ -1,0 +1,106 @@
+id = "18_macros"
+title = "Macros"
+part = "Advanced Rust"
+summary = 'Code that writes code: from small macro_rules! helpers to your own derive and attribute macros with good error messages.'
+
+[[exercise]]
+id = "macro_basics"
+dir = "01_macro_basics"
+title = "Code that writes code"
+kind = "complete"
+mode = "test"
+level = 2
+edit = ["macro_basics.rs"]
+concepts = ["macro_rules!", "fragments", "stringify!"]
+docs = ["https://doc.rust-lang.org/book/ch20-05-macros.html", "https://doc.rust-lang.org/reference/macros-by-example.html"]
+hints = [
+  'The rules of `span!` differ only in one word and one number. Rules are separated by `;`.',
+  '`ensure!` needs a rule for `($cond:expr)` and one for `($cond:expr, $($text:tt)+)`. Both contain an `if` and a `return Err(...)`.',
+  'The long rule: `if !$cond { return Err(format!($($text)+)); }`. In the short one, the message is `format!("check failed: {}", stringify!($cond))`.',
+]
+
+[[exercise]]
+id = "macro_repetition"
+dir = "02_macro_repetition"
+title = "Again and again"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["macro_repetition.rs"]
+concepts = ["repetition", "generating items", "single source of truth"]
+docs = ["https://doc.rust-lang.org/reference/macros-by-example.html#repetitions", "https://doc.rust-lang.org/rust-by-example/macros/repeat.html"]
+hints = [
+  'The pattern for `map!` is `($($key:expr => $value:expr),* $(,)?)`. In the replacement, `$(($key, $value)),*` gives a list of pairs.',
+  'A variant is `$variant:ident => $text:literal`. Put that into a repetition with a comma, and allow a comma at the end.',
+  'Use the same repetition four times: in the enum, in `ALL`, and in the `match` of both methods. For example `match self { $(Self::$variant => $text),+ }`.',
+  '`parse` needs one more arm after the repetition: `match text { $($text => Some(Self::$variant),)+ _ => None }`. If the compiler warns about unused items, put `#[allow(dead_code)]` above the `impl`.',
+]
+
+[[exercise]]
+id = "macro_hygiene"
+dir = "03_macro_hygiene"
+title = "Macros in other people's houses"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["macro_hygiene.rs"]
+concepts = ["hygiene", "$crate", "double evaluation"]
+docs = ["https://doc.rust-lang.org/reference/macros-by-example.html#hygiene"]
+hints = [
+  'Go through each replacement and count how often an argument appears. If it is more than once, store it in a variable first.',
+  'For a `let` the replacement has to be a block, so it needs two pairs of braces: `=> {{ let a = $a; ... }};`.',
+  'Then look for every name that is neither an argument nor a local variable: `price::tax`, `reduced`, `Vec`, `String`, `to_string`. Where would the compiler look for them in the crate of the caller?',
+  'A method of a trait can be called with its full path: `$crate::price::Discount::reduced($cents, 50)` and `::std::string::ToString::to_string(&$text)`.',
+]
+
+[[exercise]]
+id = "derive_macro"
+dir = "04_derive_macro"
+title = "Your own #[derive]"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["macros/lib.rs"]
+concepts = ["proc macros", "syn", "quote", "split_for_impl"]
+docs = ["https://doc.rust-lang.org/reference/procedural-macros.html", "https://docs.rs/syn/latest/syn/", "https://docs.rs/quote/latest/quote/"]
+hints = [
+  'Begin with a struct without generics and without `rename`. You need two lists, the names of the fields as `Ident`s and the keys as text. The template repeats both: `#( #names: ::derive_macro::field(pairs, #keys)?, )*`.',
+  'Text such as a `String` becomes a string literal in `quote!`, an `Ident` becomes a name.',
+  'For generics: `let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();` and then `impl #impl_generics ::derive_macro::FromPairs for #name #ty_generics #where_clause`. Before that, add the bound to each parameter in `input.generics.type_params_mut()` with `param.bounds.push(parse_quote!(::std::str::FromStr))`.',
+  'For `rename`, go through the attributes with `attr.path().is_ident("pairs")` and call `attr.parse_nested_meta(|meta| ...)`. In there, `meta.value()?.parse::<syn::LitStr>()?.value()` is the text.',
+  'One test has its own `Result`, `String` and `HashMap`. The generated code needs `::std::result::Result` and so on.',
+]
+
+[[exercise]]
+id = "attribute_macro"
+dir = "05_attribute_macro"
+title = "Wrapping a function"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["macros/lib.rs"]
+concepts = ["#[proc_macro_attribute]", "ItemFn", "parse_quote!"]
+docs = ["https://doc.rust-lang.org/reference/procedural-macros.html#the-proc_macro_attribute-macro", "https://docs.rs/syn/latest/syn/struct.ItemFn.html"]
+hints = [
+  'Write by hand what the function should look like after the macro. Then put that into `parse_quote! {{ ... }}` and store it in `function.block`.',
+  'If the old body stands in a loop, a `?` in it leaves the whole function. In a closure it leaves only the closure: `let mut attempt = || #output #body;`, with `function.sig.output` as `#output`.',
+  'After that: `for _ in 1..#times { ... }` returns early after an `Ok`, and a last `attempt()` at the end gives the final result.',
+  'A warning about an unneeded `mut` goes away with `#[allow(unused_mut)]` above the `let`.',
+]
+
+[[exercise]]
+id = "compile_errors"
+dir = "06_compile_errors"
+title = "Errors that help"
+kind = "refactor"
+mode = "test"
+level = 4
+edit = ["macros/expand.rs"]
+concepts = ["syn::Error", "spans", "combining errors"]
+docs = ["https://docs.rs/syn/latest/syn/struct.Error.html", "https://docs.rs/syn/latest/syn/meta/struct.ParseNestedMeta.html"]
+hints = [
+  'The first two are simple: `return Err(syn::Error::new_spanned(&input.ident, "..."));`, and the same with `&data.fields`.',
+  'An unknown option goes into neither of the two `if` branches at the moment, so nobody notices it. Add an `else` with `return Err(meta.error("..."))`.',
+  '`Ident::new` panics if the text is not a name. `text.parse::<Ident>()` returns a `Result`. Replace its error by your own with `map_err` and `new_spanned(&text, ...)`.',
+  'To report all fields, use a normal loop with an `Option<syn::Error>`: the first error goes in, every other one is added with `combine`. After the loop, return it if there is one.',
+]

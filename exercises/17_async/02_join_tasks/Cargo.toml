@@ -1,0 +1,16 @@
+[package]
+name = "join_tasks"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "join_tasks.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+tokio.workspace = true
+futures.workspace = true

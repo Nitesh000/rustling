@@ -1,0 +1,16 @@
+[package]
+name = "own_stream"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "own_stream.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+futures.workspace = true
+tokio.workspace = true

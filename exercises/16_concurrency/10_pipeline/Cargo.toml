@@ -1,0 +1,15 @@
+[package]
+name = "pipeline"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "pipeline.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+crossbeam.workspace = true

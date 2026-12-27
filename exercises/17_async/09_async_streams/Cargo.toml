@@ -1,0 +1,16 @@
+[package]
+name = "async_streams"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "async_streams.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+tokio.workspace = true
+futures.workspace = true

@@ -1,0 +1,171 @@
+id = "16_concurrency"
+title = "Concurrency"
+part = "Advanced Rust"
+summary = 'Threads, locks, channels and parallel iterators. The compiler prevents data races, but deadlocks and lost updates are still yours to avoid.'
+
+[[exercise]]
+id = "threads"
+dir = "01_threads"
+title = "Many hands"
+kind = "fix"
+mode = "test"
+level = 3
+edit = ["threads.rs"]
+concepts = ["thread::spawn", "move closures", "join"]
+docs = ["https://doc.rust-lang.org/book/ch16-01-threads.html", "https://doc.rust-lang.org/std/thread/fn.spawn.html"]
+hints = [
+  'The closure borrows `page`, but the thread may live longer than the loop. The help text of the compiler names the word that gives ownership to the closure.',
+  'With `move` it compiles. Now follow the loop in slow motion: when does the second thread start?',
+  '`join` waits. Use two loops: the first starts all threads and pushes the handles into a `Vec`, the second joins them.',
+]
+
+[[exercise]]
+id = "scoped_threads"
+dir = "02_scoped_threads"
+title = "Borrowing across threads"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["scoped_threads.rs"]
+concepts = ["thread::scope", "chunks_mut", "div_ceil"]
+docs = ["https://doc.rust-lang.org/std/thread/fn.scope.html", "https://doc.rust-lang.org/std/primitive.slice.html#method.chunks_mut"]
+hints = [
+  'You need the size of a part, not the number of parts. 10 items for 3 workers: which size gives at most 3 parts?',
+  '`data.len().div_ceil(workers)` rounds up. It is 0 for empty data, and `chunks_mut(0)` panics, so return early in that case.',
+  'The closure needs `move` to own its `part`, but `work` must be shared. Write `let work = &work;` before the scope, then `s.spawn(move || work(part))`.',
+]
+
+[[exercise]]
+id = "channels"
+dir = "03_channels"
+title = "The report that never ends"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["channels.rs"]
+concepts = ["mpsc::channel", "Sender", "closing a channel"]
+docs = ["https://doc.rust-lang.org/book/ch16-02-message-passing.html", "https://doc.rust-lang.org/std/sync/mpsc/index.html"]
+hints = [
+  'A `for` loop over a receiver ends when every sender has been dropped. Count the senders.',
+  'Each thread owns a clone, and drops it when it is done. Who owns the sender that was cloned?',
+  'Call `drop(tx)` after the threads are started and before the loop over `rx`.',
+]
+
+[[exercise]]
+id = "mutexes"
+dir = "04_mutexes"
+title = "Selling the last ticket twice"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["mutexes.rs"]
+concepts = ["Mutex", "MutexGuard", "check then act"]
+docs = ["https://doc.rust-lang.org/book/ch16-03-shared-state.html", "https://doc.rust-lang.org/std/sync/struct.Mutex.html"]
+hints = [
+  '`buy` locks twice: once to check and once to subtract. What can another customer do between the two?',
+  'Holding the lock during `pay` would be correct but far too slow. Reserve the tickets first, then take the money.',
+  'In one locked block: check that there are enough and subtract them. After the block, call `pay`. If it returns false, lock again and add them back.',
+]
+
+[[exercise]]
+id = "deadlocks"
+dir = "05_deadlocks"
+title = "After you! No, after you!"
+kind = "debug"
+mode = "test"
+level = 4
+edit = ["deadlocks.rs"]
+concepts = ["deadlock", "lock order", "Mutex"]
+docs = ["https://doc.rust-lang.org/book/ch16-03-shared-state.html", "https://doc.rust-lang.org/std/sync/struct.Mutex.html#method.lock"]
+hints = [
+  'Ada sends money to Ben while Ben sends money to Ada. Write down which lock each thread has, and which one it wants next.',
+  'It can only happen if two threads lock the same two accounts in a different order. Find an order that does not depend on who is the sender.',
+  'Lock the account with the smaller `number` first, whether it is `from` or `to`. Then check the balance with both locks held.',
+  'What if `from` and `to` are the same account? A thread that locks a mutex twice waits for itself, so handle that case before locking.',
+]
+
+[[exercise]]
+id = "rwlocks"
+dir = "06_rwlocks"
+title = "Many readers, one writer"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["rwlocks.rs"]
+concepts = ["RwLock", "lifetime of guards", "double check"]
+docs = ["https://doc.rust-lang.org/std/sync/struct.RwLock.html", "https://doc.rust-lang.org/reference/destructors.html#temporary-scopes"]
+hints = [
+  '`write` waits until all read guards are gone. The guard here has no name. When is it dropped?',
+  'A temporary value in the expression after `match` lives until the closing brace of the `match`. Finish the reading in a `let` statement of its own, with `.cloned()`.',
+  'For the second problem: after you got the write lock, look again if the page is there. The entry API does it in one line.',
+  '`pages.entry(path.to_string()).or_insert_with(|| load().into()).clone()`, while you hold the write guard `pages`.',
+]
+
+[[exercise]]
+id = "atomics"
+dir = "07_atomics"
+title = "Counting without a lock"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["atomics.rs"]
+concepts = ["AtomicU64", "fetch_add", "try_update", "Ordering::Relaxed"]
+docs = ["https://doc.rust-lang.org/std/sync/atomic/struct.AtomicUsize.html", "https://doc.rust-lang.org/std/sync/atomic/index.html"]
+hints = [
+  '`largest` and `finish` need one method call for each atomic number: `load`, `fetch_max` and `fetch_sub`.',
+  'In `start`, a `load` followed by `fetch_add` is wrong: two threads can both see the last free place. `try_update` checks and changes in one step.',
+  'The closure of `try_update` returns `Some(new value)` to change the number, or `None` to leave it alone. In the second case `try_update` returns an `Err`.',
+  '`self.active.try_update(Ordering::Relaxed, Ordering::Relaxed, |n| (n < self.limit).then_some(n + 1)).ok()?;` and only then take the next number.',
+]
+
+[[exercise]]
+id = "rayon_iter"
+dir = "08_rayon_iter"
+title = "All cores, please"
+kind = "optimize"
+mode = "test"
+level = 3
+edit = ["rayon_iter.rs"]
+concepts = ["rayon", "par_iter", "fold and reduce"]
+docs = ["https://docs.rs/rayon/latest/rayon/iter/index.html", "https://docs.rs/rayon/latest/rayon/iter/trait.ParallelIterator.html"]
+hints = [
+  '`thumbnails` needs the `use` line from the top and one changed word.',
+  'For `best_photo` calculate a key for every photo, then use `max_by_key`. With equal scores the smaller position must win: `enumerate` gives the position, and `std::cmp::Reverse` turns an order around.',
+  'For `tag_counts` turn every photo into a small `HashMap`, then join the maps with `reduce(HashMap::new, |mut a, b| ...)`.',
+  'Even better is `fold(HashMap::new, |mut counts, photo| ...)` before the `reduce`: it makes one map for each part of the work instead of one for each photo.',
+]
+
+[[exercise]]
+id = "crossbeam_channels"
+dir = "09_crossbeam_channels"
+title = "Waiting for several things"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["crossbeam_channels.rs"]
+concepts = ["crossbeam", "select_biased!", "worker pool", "never()"]
+docs = ["https://docs.rs/crossbeam/latest/crossbeam/channel/index.html", "https://docs.rs/crossbeam/latest/crossbeam/channel/macro.select_biased.html"]
+hints = [
+  'Start with a `loop` around `select_biased!` with three arms, in the order stop, urgent, normal.',
+  'The arm for `stop` is `recv(stop) -> _ => return Ended::Stopped`. It covers a message and a dropped sender.',
+  'When `urgent` gives an `Err`, set `urgent = never();` and remember that this queue is closed. For that, the parameters need `mut`.',
+  'Count the open queues, starting at 2, and loop `while open_queues > 0`. After the loop return `Ended::AllDone`.',
+]
+
+[[exercise]]
+id = "pipeline"
+dir = "10_pipeline"
+title = "A pipeline that can stop"
+kind = "project"
+mode = "test"
+level = 4
+edit = ["pipeline.rs"]
+concepts = ["bounded channels", "backpressure", "thread::scope", "shutdown"]
+docs = ["https://docs.rs/crossbeam/latest/crossbeam/channel/index.html", "https://doc.rust-lang.org/std/thread/fn.scope.html"]
+hints = [
+  'Use `thread::scope` with one reader thread and `workers` worker threads. The calling thread collects. A `bounded(queue)` channel carries jobs, an `unbounded()` one carries results.',
+  'Send the position with each item (`input.enumerate()`), and with each result. Afterwards sort by position, or collect into a `BTreeMap`.',
+  'It hangs? Every loop over a receiver needs all senders dropped, and a blocked `send` ends only when all receivers are dropped. Your main thread must keep neither the original `jobs_rx` nor the original `results_tx`.',
+  'For errors share an `AtomicBool`: workers set it, and the reader stops when it is set. The workers still finish everything that was read, so that the earliest error is found.',
+  'Collecting an iterator of `Result<R, E>` in the right order into a `Result<Vec<R>, E>` returns the first error by itself.',
+]

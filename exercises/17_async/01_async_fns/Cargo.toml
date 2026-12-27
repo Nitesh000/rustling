@@ -1,0 +1,12 @@
+[package]
+name = "async_fns"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "async_fns"
+path = "async_fns.rs"
+
+[dependencies]
+tokio.workspace = true

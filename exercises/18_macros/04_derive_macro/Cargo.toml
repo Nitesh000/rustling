@@ -1,0 +1,15 @@
+[package]
+name = "derive_macro"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "derive_macro.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+derive_macro_macros = { path = "macros" }

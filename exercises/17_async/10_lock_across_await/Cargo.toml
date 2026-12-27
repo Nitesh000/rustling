@@ -1,0 +1,16 @@
+[package]
+name = "lock_across_await"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "lock_across_await.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+tokio.workspace = true
+futures.workspace = true

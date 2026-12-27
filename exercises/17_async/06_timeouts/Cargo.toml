@@ -1,0 +1,15 @@
+[package]
+name = "timeouts"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "timeouts.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+tokio.workspace = true

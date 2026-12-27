@@ -1,0 +1,194 @@
+id = "17_async"
+title = "Async with Tokio"
+part = "Advanced Rust"
+summary = 'Thousands of tasks on a few threads: waiting for many things at once, with limits, timeouts and a clean way to stop.'
+
+[[exercise]]
+id = "async_fns"
+dir = "01_async_fns"
+title = "Promises are not tea"
+kind = "fix"
+mode = "run"
+level = 2
+edit = ["async_fns.rs"]
+concepts = ["async fn", ".await", "futures are lazy", "#[tokio::main]"]
+docs = ["https://doc.rust-lang.org/book/ch17-01-futures-and-syntax.html", "https://tokio.rs/tokio/tutorial/hello-tokio"]
+hints = [
+  'The error says that a future can not be printed. `tea` is not the tea yet, only the plan to make it.',
+  'It compiles, but a line of the output is missing? The compiler warns about an unused future. Which call has no `.await`?',
+  'Both calls in `main` need it: `make_tea("green").await` and `save_bill(350).await`.',
+]
+expect = '''
+The water is boiling
+Tea is ready: green tea
+Bill saved: 350 cents
+Goodbye!
+'''
+
+[[exercise]]
+id = "join_tasks"
+dir = "02_join_tasks"
+title = "Three waits for the price of one"
+kind = "optimize"
+mode = "test"
+level = 3
+edit = ["join_tasks.rs"]
+concepts = ["tokio::join!", "try_join!", "join_all"]
+docs = ["https://docs.rs/tokio/latest/tokio/macro.try_join.html", "https://docs.rs/futures/latest/futures/future/fn.join_all.html"]
+hints = [
+  'A future does nothing until it is awaited. So create all three futures first, without `.await`, and then wait for all of them together.',
+  '`let (name, orders, unread) = tokio::try_join!(..., ..., ...)?;` with the three calls as arguments, without `.await` and without `?` inside.',
+  'For the prices: `join_all(items.iter().map(|&item| api.price(item))).await` returns a `Vec` in the right order.',
+]
+
+[[exercise]]
+id = "blocking_trap"
+dir = "03_blocking_trap"
+title = "One slow password stops everybody"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["blocking_trap.rs"]
+concepts = ["spawn_blocking", "JoinError", "blocking code in async"]
+docs = ["https://docs.rs/tokio/latest/tokio/task/fn.spawn_blocking.html", "https://docs.rs/tokio/latest/tokio/index.html#cpu-bound-tasks-and-blocking-code"]
+hints = [
+  'There is no `.await` near `hash(password)`, so the task never gives the thread back. The hash has to run on another thread.',
+  'Tokio has a pool of threads for this: `tokio::task::spawn_blocking(closure).await`.',
+  'The closure must own its data: make a `String` from the password first and use `move`.',
+  '`spawn_blocking` returns `Err` if the closure panicked. Turn it into your own error with `.map_err(|_| RegisterError::HashFailed)?`.',
+]
+
+[[exercise]]
+id = "async_channels"
+dir = "04_async_channels"
+title = "Ask the owner"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["async_channels.rs"]
+concepts = ["actor", "tokio::sync::mpsc", "oneshot"]
+docs = ["https://tokio.rs/tokio/tutorial/channels", "https://docs.rs/tokio/latest/tokio/sync/index.html"]
+hints = [
+  'The loop is `while let Some(command) = commands.recv().await { match command { ... } }`. It ends by itself when all senders are gone.',
+  '`Add` must add to what is there: `*items.entry(item).or_default() += count`.',
+  'For `Take`, `checked_sub` gives `None` if there is not enough. Send the result with `let _ = reply.send(result);`. An `unwrap` there kills the actor when a caller has given up.',
+  'In `take`: send the command, turn an error into `Closed`, then `answer.await.map_err(|_| StockError::Closed)?`. What remains is the `Result` that the actor sent.',
+]
+
+[[exercise]]
+id = "selecting"
+dir = "05_selecting"
+title = "The batch that waits forever"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["selecting.rs"]
+concepts = ["tokio::select!", "sleep_until", "deadlines"]
+docs = ["https://tokio.rs/tokio/tutorial/select", "https://docs.rs/tokio/latest/tokio/time/fn.sleep_until.html"]
+hints = [
+  'A row arrives every 60 ms, and `max_wait` is 100 ms. Go through the loop by hand: when is the `sleep` created, and what happens to it when a row arrives?',
+  'Each round starts a new `sleep` from zero. Remember a point in time instead of a duration.',
+  'When the first row of a batch arrives, set `deadline = Instant::now() + max_wait` with the `Instant` of tokio. In the `select!` use `sleep_until(deadline)`.',
+]
+
+[[exercise]]
+id = "timeouts"
+dir = "06_timeouts"
+title = "Testing time without waiting"
+kind = "write tests"
+mode = "mutate"
+level = 3
+edit = ["tests.rs"]
+target = "timeouts.rs"
+concepts = ["tokio::time::timeout", "paused time", "#[tokio::test]"]
+docs = ["https://docs.rs/tokio/latest/tokio/time/fn.timeout.html", "https://docs.rs/tokio/latest/tokio/time/fn.pause.html"]
+hints = [
+  'There are two limits: 200 ms for the main server and 500 ms for everything. Test an answer shortly before and shortly after each of them.',
+  'A server that takes 9999 ms never answers in time. Combine it with a backup of 290 ms, and with one of 310 ms.',
+  'Note `let start = Instant::now();` with the `Instant` from `tokio::time`, and compare `start.elapsed()` at the end. A fast answer should also come back fast.',
+  'To check that the backup is not asked without need, pass a future that panics: `async { panic!("not needed") }`.',
+]
+
+[[exercise]]
+id = "cancellation"
+dir = "07_cancellation"
+title = "Paid, but never shipped"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["cancellation.rs"]
+concepts = ["CancellationToken", "abort", "graceful shutdown", "biased"]
+docs = ["https://docs.rs/tokio-util/latest/tokio_util/sync/struct.CancellationToken.html", "https://tokio.rs/tokio/topics/shutdown"]
+hints = [
+  'The worker needs a `CancellationToken` in the struct and a clone of it in the task. `shutdown` calls `cancel()` and then only waits for the task.',
+  'Waiting for the next order is the only place where the worker may stop. Use `tokio::select!` there, with `stopped.cancelled()` and `orders.recv()`.',
+  'Keep `charge` and `ship` outside of the `select!`. It drops the futures of the arms that lose, and that is the same as `abort`.',
+  'If the token is cancelled and an order is waiting, `select!` chooses at random. Write `biased;` as the first line in it and put the token first.',
+]
+
+[[exercise]]
+id = "semaphores"
+dir = "08_semaphores"
+title = "Not all at once"
+kind = "debug"
+mode = "test"
+level = 3
+edit = ["semaphores.rs"]
+concepts = ["Semaphore", "guards", "let _"]
+docs = ["https://docs.rs/tokio/latest/tokio/sync/struct.Semaphore.html", "https://doc.rust-lang.org/book/ch19-03-pattern-syntax.html"]
+hints = [
+  'A permit is given back when it is dropped. When exactly is this one dropped?',
+  '`let _ = value;` does not keep the value. It has no owner after the statement, so it is dropped immediately.',
+  'Give it a name: `let _permit = ...`. The underscore only silences the warning about an unused variable.',
+]
+
+[[exercise]]
+id = "async_streams"
+dir = "09_async_streams"
+title = "Page after page"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["async_streams.rs"]
+concepts = ["Stream", "try_unfold", "try_flatten", "pagination"]
+docs = ["https://docs.rs/futures/latest/futures/stream/fn.try_unfold.html", "https://docs.rs/futures/latest/futures/stream/trait.TryStreamExt.html"]
+hints = [
+  'The state of the stream is the number of the next page: an `Option<usize>` that starts with `Some(0)`. If it is `None`, return `Ok(None)`.',
+  'One step gives a whole page. Return it as a small stream, `stream::iter(page.users.into_iter().map(Ok))`, and call `.try_flatten()` on the result to get single users.',
+  'The closure has to look like `move |next| async move { ... }`. Then it only holds a reference to `api`.',
+  'For `first_active` use `.try_filter(|user| std::future::ready(user.active))`, `.map_ok(|user| user.name)`, `.take(count)` and `.try_collect().await`.',
+]
+
+[[exercise]]
+id = "lock_across_await"
+dir = "10_lock_across_await"
+title = "Don't fall asleep with the key"
+kind = "fix"
+mode = "test"
+level = 3
+edit = ["lock_across_await.rs"]
+concepts = ["Send futures", "MutexGuard", "std vs tokio Mutex"]
+docs = ["https://tokio.rs/tokio/tutorial/shared-state", "https://docs.rs/tokio/latest/tokio/sync/struct.Mutex.html"]
+hints = [
+  'The compiler marks two places: where the guard is made, and the `.await` during which it still lives. Make sure that it is gone before.',
+  'Lock twice, each time only for a moment: once to look, and once to insert after the answer has arrived.',
+  '`let known = self.known.lock().unwrap().get(currency).copied();` copies the number, and the guard is dropped at the semicolon.',
+]
+
+[[exercise]]
+id = "crawler"
+dir = "11_crawler"
+title = "A polite web crawler"
+kind = "project"
+mode = "test"
+level = 4
+edit = ["crawler.rs"]
+concepts = ["buffer_unordered", "timeout", "breadth-first search"]
+docs = ["https://docs.rs/futures/latest/futures/stream/trait.StreamExt.html#method.buffer_unordered", "https://docs.rs/tokio/latest/tokio/time/fn.timeout.html"]
+hints = [
+  'Start with a loop over the depths, `for depth in 0..=limits.max_depth`. Keep a `Vec` with the pages of this level, a `HashSet` of all addresses seen so far, and the report.',
+  'Load a level with `stream::iter(level).map(|url| async move { ... }).buffer_unordered(limits.parallel)`. Let each future return the address together with its result.',
+  '`timeout(limits.page_timeout, web.links(&url)).await` gives a result in a result: `Err(_)` is the timeout, `Ok(Err(message))` a failed page, `Ok(Ok(links))` a good one.',
+  'Cut a link at the first `#`. Then compare scheme and host as a whole: take everything up to the first `/`, `?` or `#` that comes after `://`.',
+  '`seen.insert(link)` returns true only the first time. So `if same_site && seen.insert(...) { next.push(...) }` keeps out all repeated links.',
+]

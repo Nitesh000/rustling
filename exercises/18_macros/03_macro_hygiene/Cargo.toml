@@ -1,0 +1,12 @@
+[package]
+name = "macro_hygiene"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "macro_hygiene.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

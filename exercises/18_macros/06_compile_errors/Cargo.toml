@@ -1,0 +1,21 @@
+[package]
+name = "compile_errors"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "compile_errors.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+compile_errors_macros = { path = "macros" }
+
+# The tests call the function `expand` directly, as a normal function.
+[dev-dependencies]
+proc-macro2 = { workspace = true, features = ["span-locations"] }
+quote.workspace = true
+syn.workspace = true

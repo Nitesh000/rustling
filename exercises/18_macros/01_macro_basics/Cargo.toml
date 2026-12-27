@@ -1,0 +1,12 @@
+[package]
+name = "macro_basics"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "macro_basics.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"

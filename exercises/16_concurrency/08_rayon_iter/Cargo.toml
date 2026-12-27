@@ -1,0 +1,15 @@
+[package]
+name = "rayon_iter"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "rayon_iter.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+rayon.workspace = true

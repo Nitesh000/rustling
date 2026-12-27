@@ -1,0 +1,15 @@
+[package]
+name = "own_future"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "own_future.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+tokio.workspace = true

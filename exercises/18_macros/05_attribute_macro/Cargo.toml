@@ -1,0 +1,15 @@
+[package]
+name = "attribute_macro"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "attribute_macro.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
+
+[dependencies]
+attribute_macro_macros = { path = "macros" }

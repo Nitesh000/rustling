@@ -1,0 +1,123 @@
+id = "29_async_internals"
+title = "Inside async"
+part = "Deep Rust"
+summary = 'What `.await` really does: futures, wakers, pinning, and an executor and a timer that you build yourself.'
+
+[[exercise]]
+id = "own_future"
+dir = "01_own_future"
+title = "Are you ready?"
+kind = "complete"
+mode = "test"
+level = 3
+edit = ["own_future.rs"]
+concepts = ["Future", "poll", "Poll::Pending", "Context"]
+docs = ["https://doc.rust-lang.org/std/future/trait.Future.html", "https://rust-lang.github.io/async-book/02_execution/02_future.html"]
+hints = [
+  'Go through all slots. If a slot is `Running(job)`, call `job.as_mut().poll(cx)`. If the answer is `Ready(value)`, replace the slot with `Slot::Done(value)`.',
+  'Do not return at the first `Pending`. Note it in a variable like `all_done` and go on, because the other jobs need their poll, too.',
+  'When all are done, you need the values out of the slots, but you only have a reference. `std::mem::take(slots)` leaves an empty `Vec` behind and gives you the full one.',
+]
+
+[[exercise]]
+id = "wakers"
+dir = "02_wakers"
+title = "The task that nobody woke"
+kind = "debug"
+mode = "test"
+level = 4
+edit = ["wakers.rs"]
+concepts = ["Waker", "will_wake", "lost wake-ups"]
+docs = ["https://doc.rust-lang.org/std/task/struct.Waker.html", "https://rust-lang.github.io/async-book/02_execution/03_wakeups.html"]
+hints = [
+  'Task A polls the future, then the future moves to task B, and B polls it. Which waker is stored now?',
+  'The documentation of `Future::poll` says that only the waker of the most recent poll should be woken.',
+  'Store the waker at every poll that returns `Pending`: `shared.waker = Some(cx.waker().clone());` without the `if`. To save clones, ask `will_wake` first.',
+]
+
+[[exercise]]
+id = "pinning"
+dir = "03_pinning"
+title = "Please don't move"
+kind = "fix"
+mode = "test"
+level = 4
+edit = ["pinning.rs"]
+concepts = ["Pin", "Unpin", "pin projection", "pin-project-lite"]
+docs = ["https://doc.rust-lang.org/std/pin/index.html", "https://docs.rs/pin-project-lite/latest/pin_project_lite/"]
+hints = [
+  'Add `use pin_project_lite::pin_project;` and put the struct into `pin_project! { ... }`. One of the two fields needs `#[pin]`: the one you want to poll.',
+  'Start `poll` with `let this = self.project();`. Then `this.inner` is a `Pin<&mut F>`, and `this.polls` a `&mut usize`.',
+  'Change the number with `*this.polls += 1`, and return it with `*this.polls`. The `mut` before `self` is no longer needed.',
+]
+
+[[exercise]]
+id = "mini_executor"
+dir = "04_mini_executor"
+title = "Build your own runtime"
+kind = "complete"
+mode = "test"
+level = 5
+edit = ["mini_executor.rs"]
+concepts = ["executor", "Wake", "thread::park", "task queue"]
+docs = ["https://doc.rust-lang.org/std/task/trait.Wake.html", "https://rust-lang.github.io/async-book/02_execution/04_executor.html"]
+hints = [
+  '`block_on`: write a small struct around `std::thread::Thread` and implement `Wake` for it with `self.0.unpark()`. Pin the future with `let mut future = std::pin::pin!(future);`, then loop: poll, return if ready, otherwise `thread::park()`.',
+  '`Task::wake`: `if !self.queued.swap(true, Ordering::AcqRel) { let _ = self.queue.send(self.clone()); }`.',
+  '`run`: take a task from the queue, make a waker with `Waker::from(task.clone())`, lock the future and poll it. If it is ready, set it to `None` and count one task less.',
+  'A task may be woken WHILE it is polled. So set `queued` to false before the poll. After it, you would erase that wake-up.',
+  'A task that is finished can still be woken by an old waker. If its future is `None`, just go on with the next one.',
+]
+
+[[exercise]]
+id = "own_stream"
+dir = "05_own_stream"
+title = "Lines from chunks"
+kind = "complete"
+mode = "test"
+level = 4
+edit = ["own_stream.rs"]
+concepts = ["Stream", "poll_next", "ready!", "buffering"]
+docs = ["https://docs.rs/futures/latest/futures/stream/trait.Stream.html", "https://doc.rust-lang.org/std/task/macro.ready.html"]
+hints = [
+  'Put everything into a `loop` with three steps: return a line if the buffer has one, return the rest if the inner stream has ended, otherwise poll the inner stream.',
+  'After a new chunk, add it to the buffer and let the loop start again. Never return `Pending` yourself there.',
+  '`std::task::ready!(Pin::new(&mut this.chunks).poll_next(cx))` returns `Pending` from your function if the inner stream is pending, and gives you the `Option` otherwise.',
+  '`this.buffer.iter().position(...)` finds the line break, and `this.buffer.drain(..=end).collect::<Vec<u8>>()` takes the line out. Convert to text only then, never a single chunk.',
+]
+
+[[exercise]]
+id = "cancel_safety"
+dir = "06_cancel_safety"
+title = "Half a message"
+kind = "debug"
+mode = "test"
+level = 4
+edit = ["cancel_safety.rs"]
+concepts = ["cancel safety", "tokio::select!", "read_buf", "framing"]
+docs = ["https://docs.rs/tokio/latest/tokio/macro.select.html#cancellation-safety", "https://docs.rs/tokio/latest/tokio/io/trait.AsyncReadExt.html#method.read_buf"]
+hints = [
+  'The heartbeat wins while `next` has read the length and waits for the text. Where is the length after that?',
+  'Everything that was read has to live in `self`. Add a field `buffer: Vec<u8>` to `FrameReader`.',
+  'The new `next` is a loop: if the buffer holds a complete frame, take it out and return it. Otherwise call `self.reader.read_buf(&mut self.buffer).await?`.',
+  '`read_buf` returns 0 at the end of the connection. If the buffer is empty then, the end is fine. If not, a frame was cut off.',
+  'Check the length as soon as the 4 bytes of the header are there, before you wait for the text.',
+]
+
+[[exercise]]
+id = "own_timer"
+dir = "07_own_timer"
+title = "Build the clock of a runtime"
+kind = "project"
+mode = "test"
+level = 5
+edit = ["own_timer.rs"]
+concepts = ["timers", "BTreeMap", "Drop", "Waker", "poll_fn"]
+docs = ["https://doc.rust-lang.org/std/collections/struct.BTreeMap.html", "https://doc.rust-lang.org/std/future/fn.poll_fn.html"]
+hints = [
+  '`sleep` only calculates the key: the deadline is `state.now + duration`, and the number comes from `next_number`. The waker goes into the map in `poll`.',
+  '`poll`: ready if `state.now >= deadline`. Otherwise insert the waker under your key. Inserting again replaces the old one.',
+  '`advance`: move `now`, then take entries out with `first_entry()` as long as their deadline has come. Collect the wakers in a `Vec`, unlock, and only then wake them.',
+  '`drop`: remove your key from the map. If it is not there, nothing happens.',
+  '`timeout`: pin the future and a `sleep` with `std::pin::pin!`. In `poll_fn(|cx| ...)` poll the future first, then the sleep, and `.await` the whole thing.',
+]

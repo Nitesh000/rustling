@@ -1,0 +1,12 @@
+[package]
+name = "threads"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "threads.rs"
+
+[[test]]
+name = "tests"
+path = "tests.rs"
